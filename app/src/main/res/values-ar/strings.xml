@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">تيكي شير</string>
+    <string name="app_tagline">مشاركة الملفات المحلية بسرعة وأمان وبدون إنترنت</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_send">إرسال</string>
+    <string name="nav_receive">استلام</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">تيكي شير</string>
+    <string name="home_subtitle">نقل الملفات المباشر بين الأجهزة المحلية</string>
+    <string name="send_files">إرسال الملفات</string>
+    <string name="send_files_desc">مشاركة الصور والفيديوهات والتطبيقات والمستندات</string>
+    <string name="receive_files">استلام الملفات</string>
+    <string name="receive_files_desc">اجعل جهازك مرئياً لاستلام الملفات الواردة</string>
+    <string name="connection_status">حالة الاتصال</string>
+    <string name="status_ready">جاهز للنقل المحلي</string>
+    <string name="status_wifi_direct">واي فاي المباشر نشط</string>
+    <string name="status_bluetooth">البلوتوث في وضع الاستعداد</string>
+    <string name="status_idle">خامل - لا يوجد نقل نشط</string>
+    <string name="recent_transfers">النشاط الأخير</string>
+    <string name="view_all">عرض الكل</string>
+
+    <!-- Send Screen -->
+    <string name="send_title">إرسال الملفات</string>
+    <string name="select_files">حدد الملفات للمشاركة</string>
+    <string name="searching_devices">جاري البحث عن الأجهزة القريبة...</string>
+    <string name="available_devices">الأجهزة القريبة المتاحة</string>
+    <string name="no_devices_found">لم يتم العثور على أجهزة بعد. تأكد من أن المستلم في شاشة الاستلام.</string>
+
+    <!-- Receive Screen -->
+    <string name="receive_title">استلام الملفات</string>
+    <string name="device_visible">الجهاز مرئي وجاهز</string>
+    <string name="device_visible_desc">يمكن للأجهزة الأخرى اكتشاف جهازك على الشبكة المحلية</string>
+    <string name="waiting_for_sender">في انتظار الاتصال الوارد...</string>
+    <string name="incoming_transfer_prompt">طلب نقل وارد</string>
+
+    <!-- History Screen -->
+    <string name="history_title">سجل النقل</string>
+    <string name="history_empty">لا يوجد سجل نقل مسجل حتى الآن.</string>
+    <string name="clear_history">مسح السجل</string>
+    <string name="tab_all">الكل</string>
+    <string name="tab_sent">مرسلة</string>
+    <string name="tab_received">مستلمة</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="device_name">اسم الجهاز</string>
+    <string name="preferred_transfer_method">طريقة النقل المفضلة</string>
+    <string name="method_wifi">واي فاي المباشر (سرعة عالية)</string>
+    <string name="method_bluetooth">البلوتوث (طاقة منخفضة)</string>
+    <string name="appearance">المظهر</string>
+    <string name="theme_system">افتراضي النظام</string>
+    <string name="theme_dark">الوضع الداكن</string>
+    <string name="theme_light">الوضع الفاتح</string>
+    <string name="language">اللغة / Language</string>
+    <string name="language_english">English (LTR)</string>
+    <string name="language_arabic">العربية (RTL)</string>
+    <string name="offline_guarantee">100% محلي وخاص</string>
+    <string name="offline_guarantee_desc">يعمل تيكي شير دون الحاجة إلى خوادم سحابية أو تتبع أو حسابات مستخدمين.</string>
+    <string name="version_info">الإصدار 1.0.0 (تهيئة الهندسة المعمارية للمرحلة 0)</string>
+</resources>

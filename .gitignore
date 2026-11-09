@@ -1,0 +1,23 @@
+# Android Studio & IntelliJ IDEA
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+
+# Build outputs
+/build/
+app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Keystores & Secrets
+*.jks
+*.keystore
+google-services.json
+
+# Cache
+.gradle

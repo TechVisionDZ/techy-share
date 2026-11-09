@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">Techy Share</string>
+    <string name="app_tagline">Fast, Secure &amp; Offline Local File Sharing</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_send">Send</string>
+    <string name="nav_receive">Receive</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Techy Share</string>
+    <string name="home_subtitle">Local device-to-device file transfer</string>
+    <string name="send_files">SEND FILES</string>
+    <string name="send_files_desc">Share photos, videos, apps &amp; documents nearby</string>
+    <string name="receive_files">RECEIVE FILES</string>
+    <string name="receive_files_desc">Become discoverable to receive incoming files</string>
+    <string name="connection_status">Connection Status</string>
+    <string name="status_ready">Ready for local transfer</string>
+    <string name="status_wifi_direct">Wi-Fi Direct Active</string>
+    <string name="status_bluetooth">Bluetooth Standby</string>
+    <string name="status_idle">Idle - No Active Transfers</string>
+    <string name="recent_transfers">Recent Activity</string>
+    <string name="view_all">View All</string>
+
+    <!-- Send Screen -->
+    <string name="send_title">Send Files</string>
+    <string name="select_files">Select Files to Share</string>
+    <string name="searching_devices">Searching for nearby devices...</string>
+    <string name="available_devices">Available Nearby Devices</string>
+    <string name="no_devices_found">No devices found yet. Make sure the receiving device is on the Receive screen.</string>
+
+    <!-- Receive Screen -->
+    <string name="receive_title">Receive Files</string>
+    <string name="device_visible">Device Visible &amp; Ready</string>
+    <string name="device_visible_desc">Other devices can discover your device on local network</string>
+    <string name="waiting_for_sender">Waiting for incoming connection...</string>
+    <string name="incoming_transfer_prompt">Incoming Transfer Request</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Transfer History</string>
+    <string name="history_empty">No transfer history recorded yet.</string>
+    <string name="clear_history">Clear History</string>
+    <string name="tab_all">All</string>
+    <string name="tab_sent">Sent</string>
+    <string name="tab_received">Received</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="device_name">Device Name</string>
+    <string name="preferred_transfer_method">Preferred Transfer Method</string>
+    <string name="method_wifi">Wi-Fi Direct (High Speed)</string>
+    <string name="method_bluetooth">Bluetooth (Low Power)</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_dark">Dark Mode</string>
+    <string name="theme_light">Light Mode</string>
+    <string name="language">Language / اللغة</string>
+    <string name="language_english">English (LTR)</string>
+    <string name="language_arabic">العربية (RTL)</string>
+    <string name="offline_guarantee">100% Offline &amp; Private</string>
+    <string name="offline_guarantee_desc">Techy Share works entirely offline without cloud servers, internet tracking, or user accounts.</string>
+    <string name="version_info">Version 1.0.0 (Phase 0 Architecture Initialized)</string>
+</resources>
