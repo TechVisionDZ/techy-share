@@ -21,6 +21,9 @@ app/build/
 # Keystores & Secrets
 *.jks
 *.keystore
+*.pem
+*.p12
+*.key
 keystore.properties
 google-services.json
 .env

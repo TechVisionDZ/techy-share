@@ -117,3 +117,31 @@ Techy Share strictly adheres to local-first Android security principles:
 - Repository: `https://github.com/nnou64396/techy-share`
 - Target Branch: `main`
 - Initial Commit Author: `nnou64396`
+
+---
+
+## ⚙️ GitHub Actions CI/CD Pipeline
+
+Techy Share utilizes an automated GitHub Actions CI pipeline (`.github/workflows/android-ci.yml`) to ensure continuous repository integrity, build stability, and code quality.
+
+### Triggers
+- **Push:** Pushes targeting the `main` branch.
+- **Pull Requests:** Pull requests targeting `main`.
+- **Manual Execution:** `workflow_dispatch` trigger via GitHub Actions UI.
+
+### Automated Validation Tasks
+1. **Gradle Wrapper Validation:** Verifies wrapper script integrity and distribution checksums (`gradle/actions/wrapper-validation@v4`).
+2. **Repository Integrity Check:** Validates presence of critical project files, directory structure, package ID (`com.techvisiondz.techyshare`), and versioning (`versionName = 1.0`, `versionCode = 1`).
+3. **Secret Protection Scan:** Scans committed files against private key and credential patterns using `git ls-files` without logging sensitive values.
+4. **Unit Tests:** Executes `./gradlew testDebugUnitTest` and uploads JUnit test reports.
+5. **Android Lint:** Executes `./gradlew lintDebug` and uploads HTML, XML, SARIF, and TXT lint reports.
+6. **Debug Build:** Compiles the application via `./gradlew assembleDebug`, verifies APK output, and logs APK size.
+
+### Artifact Access
+- **Debug APK Artifact:** Downloadable from the GitHub Actions run summary under `techy-share-debug-<commit-sha>` (retained for 7 days).
+- **Test & Lint Reports:** Uploaded as `unit-test-reports-<commit-sha>` and `lint-reports-<commit-sha>`.
+
+### Hardware Testing & Release Signing Scope
+- **Physical Transport vs. CI:** Automated CI validates code compilation, unit business logic, and Android SDK APIs. Real-world Wi-Fi Direct socket handshakes and Bluetooth RFCOMM hardware operations require physical Android devices and cannot be replaced by headless CI runners.
+- **Production Signing:** No production keystore or signing credentials exist in the repository or CI secrets. The pipeline exclusively builds unsigned/debug binaries (`assembleDebug`).
+
