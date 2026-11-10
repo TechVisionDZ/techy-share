@@ -1,0 +1,6 @@
+# Techy Share Repository Code Owners
+# Defines explicit code ownership for repository governance.
+
+* @nnou64396
+.github/ @nnou64396
+app/ @nnou64396

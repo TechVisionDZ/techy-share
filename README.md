@@ -120,28 +120,36 @@ Techy Share strictly adheres to local-first Android security principles:
 
 ---
 
-## ⚙️ GitHub Actions CI/CD Pipeline
+## ⚙️ GitHub Actions CI/CD Pipeline & Repository Governance
 
-Techy Share utilizes an automated GitHub Actions CI pipeline (`.github/workflows/android-ci.yml`) to ensure continuous repository integrity, build stability, and code quality.
+Techy Share enforces an automated GitHub Actions CI pipeline (`.github/workflows/android-ci.yml`) and code governance rules (`.github/CODEOWNERS`) to guarantee repository integrity, build stability, security, and quality gates.
 
 ### Triggers
 - **Push:** Pushes targeting the `main` branch.
 - **Pull Requests:** Pull requests targeting `main`.
 - **Manual Execution:** `workflow_dispatch` trigger via GitHub Actions UI.
 
-### Automated Validation Tasks
+### Automated Quality Gates
 1. **Gradle Wrapper Validation:** Verifies wrapper script integrity and distribution checksums (`gradle/actions/wrapper-validation@v4`).
 2. **Repository Integrity Check:** Validates presence of critical project files, directory structure, package ID (`com.techvisiondz.techyshare`), and versioning (`versionName = 1.0`, `versionCode = 1`).
-3. **Secret Protection Scan:** Scans committed files against private key and credential patterns using `git ls-files` without logging sensitive values.
-4. **Unit Tests:** Executes `./gradlew testDebugUnitTest` and uploads JUnit test reports.
-5. **Android Lint:** Executes `./gradlew lintDebug` and uploads HTML, XML, SARIF, and TXT lint reports.
-6. **Debug Build:** Compiles the application via `./gradlew assembleDebug`, verifies APK output, and logs APK size.
+3. **Secret & Credential Protection Scan:** Scans tracked files against private key headers, cloud tokens (AWS, GitHub PATs, Google API keys), webhooks, and forbidden credential-bearing filenames (`*.jks`, `*.keystore`, `.env`, `google-services.json`).
+4. **Unit Tests Quality Gate:** Executes `./gradlew testDebugUnitTest` (26 unit tests). Fails CI if any test fails.
+5. **Android Lint Quality Gate:** Executes `./gradlew lintDebug` with strict error enforcement (`abortOnError = true`). Fails CI on any unhandled lint error.
+6. **Debug Build Verification:** Compiles the application via `./gradlew assembleDebug`, verifies APK existence, and logs APK size.
 
-### Artifact Access
-- **Debug APK Artifact:** Downloadable from the GitHub Actions run summary under `techy-share-debug-<commit-sha>` (retained for 7 days).
-- **Test & Lint Reports:** Uploaded as `unit-test-reports-<commit-sha>` and `lint-reports-<commit-sha>`.
+### Pull Request & Governance Expectations
+- **Branch Protection:** All changes targeting `main` should be submitted via Pull Requests.
+- **Required Status Checks:** PRs must pass the `Build & Validate Android App` CI workflow before merging.
+- **Code Ownership:** Code reviews are governed by `.github/CODEOWNERS` (`@nnou64396`).
+- **No Force Pushes:** Direct force pushes to `main` are strictly prohibited.
 
-### Hardware Testing & Release Signing Scope
-- **Physical Transport vs. CI:** Automated CI validates code compilation, unit business logic, and Android SDK APIs. Real-world Wi-Fi Direct socket handshakes and Bluetooth RFCOMM hardware operations require physical Android devices and cannot be replaced by headless CI runners.
-- **Production Signing:** No production keystore or signing credentials exist in the repository or CI secrets. The pipeline exclusively builds unsigned/debug binaries (`assembleDebug`).
+### Versioning & Signing Policy
+- **Versioning Policy:** Version numbers (`versionName = 1.0`, `versionCode = 1`) are locked to official milestone tags and incremented strictly during release preparation.
+- **Signing Keystore Policy:**
+  - Debug builds (`assembleDebug`) do **not** require a production signing keystore.
+  - Production signing credentials or private keystores must **NEVER** be committed to the repository or exposed in CI logs.
+  - Production release signing will be configured out-of-band when preparing official production releases.
+
+### Hardware Testing Disclaimer
+- **Physical Transport vs. CI:** Automated CI validates code compilation, unit business logic, ECDH/AES-GCM crypto routines, and Android SDK APIs. Real-world Wi-Fi Direct socket handshakes and Bluetooth RFCOMM hardware operations require physical Android devices and cannot be replaced by headless CI runners.
 

@@ -102,33 +102,65 @@ jobs:
           echo "Repository integrity checks passed successfully."
           echo "Package ID: $APP_ID | Version: $VERSION_NAME (Code $VERSION_CODE)"
 
-      - name: Scan for Accidental Secret Exposure
+      - name: Scan for Accidental Secret Exposure & Credentials
         run: |
-          echo "=== Secret Scanning (Tracked Files) ==="
-          PATTERNS=(
-            "-----BEGIN (RSA|OPENSSH|DSA|EC|PGP) PRIVATE KEY-----"
-            "AKIA[0-9A-Z]{16}"
-            "ghp_[a-zA-Z0-9]{36}"
-            "gho_[a-zA-Z0-9]{36}"
-            "github_pat_[a-zA-Z0-9]{22}_[a-zA-Z0-9]{59}"
-            "AIzaSy[a-zA-Z0-9_-]{33}"
-            "\"private_key\":\s*\"-----BEGIN"
+          echo "=== Comprehensive Secret & Credential Scan (Tracked Files) ==="
+          
+          SECRETS_FOUND=0
+
+          # 1. Check for Forbidden Credential-Bearing File Names
+          FORBIDDEN_FILES=(
+            "*.jks"
+            "*.keystore"
+            "*.p12"
+            "*.pk8"
+            "keystore.properties"
+            "google-services.json"
+            "credentials.json"
+            "service-account.json"
+            "local.properties"
+            ".env"
+            ".env.*"
           )
 
-          SECRETS_FOUND=0
-          for pattern in "${PATTERNS[@]}"; do
-            if git grep -q -E -e "$pattern"; then
-              echo "SECURITY ALERT: Potential secret pattern matched for rule: '$pattern'"
+          for file_pattern in "${FORBIDDEN_FILES[@]}"; do
+            MATCHES=$(git ls-files "$file_pattern" 2>/dev/null || true)
+            if [ -n "$MATCHES" ]; then
+              echo "SECURITY ALERT: Forbidden credential file pattern '$file_pattern' matched tracked file(s):"
+              echo "$MATCHES" | sed 's/^/  - /'
+              SECRETS_FOUND=$((SECRETS_FOUND + 1))
+            fi
+          done
+
+          # 2. Content Regex Patterns for Exposed Secrets & Keys
+          # Format: "LABEL|PATTERN"
+          RULE_LIST=(
+            "Private Key Header|-----BEGIN (RSA|OPENSSH|DSA|EC|PGP) PRIVATE KEY-----"
+            "AWS Access Key ID|AKIA[0-9A-Z]{16}"
+            "GitHub Personal Access Token|ghp_[a-zA-Z0-9]{36}|github_pat_[a-zA-Z0-9]{22}_[a-zA-Z0-9]{59}"
+            "Google API Key|AIzaSy[a-zA-Z0-9_-]{33}"
+            "Google Service Account Key|\"private_key\":\s*\"-----BEGIN"
+            "AWS Secret Access Key|aws_secret_access_key\s*=\s*[\"'][^\"']{10,}"
+            "Slack Webhook URL|https://hooks\.slack\.com/services/T[a-zA-Z0-9_]{8,}/B[a-zA-Z0-9_]{8,}/"
+          )
+
+          for rule in "${RULE_LIST[@]}"; do
+            label="${rule%%|*}"
+            pattern="${rule#*|}"
+            MATCHED_FILES=$(git grep -l -E -e "$pattern" 2>/dev/null || true)
+            if [ -n "$MATCHED_FILES" ]; then
+              echo "SECURITY ALERT [$label]: Secret pattern matched in tracked file(s):"
+              echo "$MATCHED_FILES" | sed 's/^/  - /'
               SECRETS_FOUND=$((SECRETS_FOUND + 1))
             fi
           done
 
           if [ "$SECRETS_FOUND" -gt 0 ]; then
-            echo "Error: Secret scanning failed. Potential credentials detected in tracked files."
+            echo "Error: Secret scanning failed. $SECRETS_FOUND potential credential category match(es) detected."
             exit 1
           fi
 
-          echo "Secret scanning completed cleanly. No exposed credentials detected."
+          echo "Secret scanning completed cleanly. Zero exposed credential patterns or forbidden files detected."
 
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest --stacktrace

@@ -41,9 +41,10 @@ android {
     }
 
     lint {
-        abortOnError = false
+        abortOnError = true
         checkDependencies = true
         ignoreWarnings = false
+        warningsAsErrors = false
     }
 }
 

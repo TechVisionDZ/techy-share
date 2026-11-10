@@ -270,18 +270,25 @@ class AndroidDualConnectivityManager(
 
         // 2. Bluetooth Discovery (Independent Operation)
         if (bluetoothAdapter != null && bluetoothAdapter.isEnabled) {
-            if (PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_SCAN)) {
+            val hasScanPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_SCAN)
+            } else {
+                PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_ADMIN)
+            }
+            if (hasScanPermission) {
                 try {
                     if (bluetoothAdapter.isDiscovering) {
                         bluetoothAdapter.cancelDiscovery()
                     }
                     val started = bluetoothAdapter.startDiscovery()
                     Log.d(TAG, "Bluetooth startDiscovery initiated: $started")
+                } catch (e: SecurityException) {
+                    Log.e(TAG, "SecurityException starting Bluetooth discovery", e)
                 } catch (e: Exception) {
                     Log.e(TAG, "Error starting Bluetooth discovery", e)
                 }
             } else {
-                Log.w(TAG, "Missing BLUETOOTH_SCAN permission for Bluetooth discovery")
+                Log.w(TAG, "Missing Bluetooth scan permission for Bluetooth discovery")
             }
         } else {
             Log.w(TAG, "Bluetooth adapter disabled or null; skipping Bluetooth discovery")
@@ -300,11 +307,22 @@ class AndroidDualConnectivityManager(
                 }
             })
         }
-        if (bluetoothAdapter != null && PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_SCAN)) {
-            try {
-                bluetoothAdapter.cancelDiscovery()
-                Log.d(TAG, "Bluetooth discovery cancelled")
-            } catch (_: Exception) {}
+        if (bluetoothAdapter != null) {
+            val hasScanPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_SCAN)
+            } else {
+                PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_ADMIN)
+            }
+            if (hasScanPermission) {
+                try {
+                    bluetoothAdapter.cancelDiscovery()
+                    Log.d(TAG, "Bluetooth discovery cancelled")
+                } catch (e: SecurityException) {
+                    Log.w(TAG, "SecurityException while cancelling Bluetooth discovery", e)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Exception while cancelling Bluetooth discovery", e)
+                }
+            }
         }
         _state.update {
             if (it.status is ConnectionStatus.Discovering) {
