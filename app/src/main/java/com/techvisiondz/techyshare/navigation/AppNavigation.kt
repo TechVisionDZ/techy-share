@@ -1,16 +1,15 @@
 package com.techvisiondz.techyshare.navigation
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -34,6 +33,8 @@ import com.techvisiondz.techyshare.presentation.settings.SettingsScreen
 import com.techvisiondz.techyshare.presentation.settings.SettingsViewModel
 import com.techvisiondz.techyshare.presentation.transfer.TransferScreen
 import com.techvisiondz.techyshare.presentation.transfer.TransferViewModel
+import com.techvisiondz.techyshare.settings.AppLocale
+import com.techvisiondz.techyshare.settings.LanguageOption
 import com.techvisiondz.techyshare.settings.ThemeMode
 
 @Composable
@@ -64,11 +65,14 @@ fun AppNavigation(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
 
-    val layoutDirection = if (settingsState.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    // Layout direction follows the activity configuration, which already
+    // reflects the per-app locale (RTL for Arabic) — no manual override.
+    // The effective language may also come from Android 13+ per-app system
+    // settings, so it is read from the live configuration.
     val context = LocalContext.current
+    val currentLanguage = remember(context) { AppLocale.currentOption(context) }
 
-    CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-        Scaffold(
+    Scaffold(
             topBar = {
                 val title = when (currentRoute) {
                     NavRoutes.Send.route -> stringResource(R.string.send_title)
@@ -191,13 +195,27 @@ fun AppNavigation(
                 composable(NavRoutes.Settings.route) {
                     SettingsScreen(
                         settings = settingsState,
+                        currentLanguage = currentLanguage,
                         onUpdateDeviceName = { settingsViewModel.updateDeviceName(it) },
                         onUpdateThemeMode = { settingsViewModel.updateThemeMode(it) },
                         onUpdatePreferredTransport = { settingsViewModel.updatePreferredTransport(it) },
-                        onUpdateLanguage = { settingsViewModel.updateLanguage(it) }
+                        onUpdateLanguage = { option ->
+                            settingsViewModel.updateLanguage(option)
+                            context.findActivity()?.let { activity ->
+                                // On Android 13+ the system per-app locale
+                                // mechanism recreates the activity; below that
+                                // AppLocale recreates it directly.
+                                AppLocale.apply(activity, option)
+                            }
+                        }
                     )
                 }
             }
         }
     }
+
+private tailrec fun android.content.Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

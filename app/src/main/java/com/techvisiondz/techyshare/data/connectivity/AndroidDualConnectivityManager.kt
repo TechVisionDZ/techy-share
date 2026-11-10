@@ -9,17 +9,20 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.NetworkInfo
 import android.net.wifi.WpsInfo
+import android.net.wifi.WifiManager
 import android.net.wifi.p2p.WifiP2pConfig
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
 import android.util.Log
+import com.techvisiondz.techyshare.R
 import com.techvisiondz.techyshare.connectivity.ConnectivityManager
 import com.techvisiondz.techyshare.connectivity.model.ConnectivityState
 import com.techvisiondz.techyshare.domain.model.ConnectionStatus
 import com.techvisiondz.techyshare.domain.model.ConnectionType
 import com.techvisiondz.techyshare.domain.model.PeerDevice
+import com.techvisiondz.techyshare.permissions.PermissionEnvironment
 import com.techvisiondz.techyshare.permissions.PermissionManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -171,7 +174,13 @@ class AndroidDualConnectivityManager(
 
     @SuppressLint("MissingPermission")
     private fun loadPairedBluetoothDevices() {
-        if (bluetoothAdapter != null && PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_CONNECT)) {
+        val connectPermissionAvailable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PermissionManager.hasPermission(context, android.Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            // BLUETOOTH is an install-time permission below Android 12.
+            bluetoothAdapter != null
+        }
+        if (bluetoothAdapter != null && connectPermissionAvailable) {
             try {
                 val paired = bluetoothAdapter.bondedDevices
                 Log.d(TAG, "Loaded ${paired?.size ?: 0} paired Bluetooth devices")
@@ -239,14 +248,76 @@ class AndroidDualConnectivityManager(
         btPeers.clear()
         updateCombinedPeers()
 
-        val hasWifiPerms = PermissionManager.hasRequiredWifiPermissions(context)
-        Log.d(TAG, "Has required Wi-Fi permissions: $hasWifiPerms")
-
-        if (!hasWifiPerms) {
-            Log.e(TAG, "Missing required Wi-Fi permissions for discovery")
-            _state.update { it.copy(status = ConnectionStatus.Error("Missing Wi-Fi Direct permissions. Please grant permissions in Settings.")) }
+        // 0. Hardware + system-state gates first: these are NOT permission
+        //    problems and must never be reported as one.
+        val wifiDirectSupported = runCatching {
+            context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_WIFI_DIRECT)
+        }.getOrDefault(true)
+        if (wifiP2pManager == null || !wifiDirectSupported) {
+            Log.e(TAG, "Wi-Fi Direct hardware unsupported (manager=${wifiP2pManager != null})")
+            _state.update {
+                it.copy(
+                    status = ConnectionStatus.Error(
+                        "Wi-Fi Direct is not supported on this device",
+                        R.string.error_wifi_unsupported
+                    )
+                )
+            }
             return
         }
+
+        val wifiEnabled = runCatching {
+            (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.isWifiEnabled ?: true
+        }.getOrDefault(true)
+        if (!wifiEnabled) {
+            Log.e(TAG, "Wi-Fi is disabled; discovery aborted")
+            _state.update {
+                it.copy(
+                    status = ConnectionStatus.Error(
+                        "Wi-Fi is disabled",
+                        R.string.error_wifi_disabled
+                    )
+                )
+            }
+            return
+        }
+
+        // Location services are required for Wi-Fi Direct discovery below Android 13.
+        val locationServicesEnabled = PermissionEnvironment.probe(context).locationServicesEnabled
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !locationServicesEnabled) {
+            Log.e(TAG, "Location services disabled; discovery aborted (SDK ${Build.VERSION.SDK_INT})")
+            _state.update {
+                it.copy(
+                    status = ConnectionStatus.Error(
+                        "Location services are disabled",
+                        R.string.error_location_disabled
+                    )
+                )
+            }
+            return
+        }
+
+        val missingPermissions = PermissionManager.missingWifiPermissions(
+            Build.VERSION.SDK_INT,
+            PermissionManager.grantedPermissions(
+                context,
+                PermissionManager.requiredWifiRuntimePermissions(Build.VERSION.SDK_INT)
+            )
+        )
+        if (missingPermissions.isNotEmpty()) {
+            Log.e(TAG, "Missing required Wi-Fi permissions for discovery: $missingPermissions")
+            _state.update {
+                it.copy(
+                    status = ConnectionStatus.Error(
+                        "Missing Wi-Fi Direct permissions",
+                        R.string.error_permission_missing
+                    )
+                )
+            }
+            return
+        }
+
+        Log.d(TAG, "All Wi-Fi Direct requirements satisfied; starting discovery")
 
         _state.update { it.copy(status = ConnectionStatus.Discovering) }
 

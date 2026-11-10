@@ -12,6 +12,7 @@ import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
+import com.techvisiondz.techyshare.R
 import com.techvisiondz.techyshare.connectivity.ConnectivityManager
 import com.techvisiondz.techyshare.connectivity.model.ConnectivityState
 import com.techvisiondz.techyshare.domain.model.ConnectionStatus
@@ -144,12 +145,12 @@ class AndroidWifiDirectConnectivityManager(
     @SuppressLint("MissingPermission")
     override suspend fun startDiscovery() {
         if (!PermissionManager.hasRequiredWifiPermissions(context)) {
-            _state.update { it.copy(status = ConnectionStatus.Error("Missing Wi-Fi Direct permissions")) }
+            _state.update { it.copy(status = ConnectionStatus.Error("Missing Wi-Fi Direct permissions", R.string.error_permission_missing)) }
             return
         }
 
         if (wifiP2pManager == null || channel == null) {
-            _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct Hardware Unavailable")) }
+            _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct Hardware Unavailable", R.string.error_wifi_unsupported)) }
             return
         }
 
@@ -186,12 +187,12 @@ class AndroidWifiDirectConnectivityManager(
     @SuppressLint("MissingPermission")
     override suspend fun connectToDevice(peer: PeerDevice) {
         if (!PermissionManager.hasRequiredWifiPermissions(context)) {
-            _state.update { it.copy(status = ConnectionStatus.Error("Missing Wi-Fi Direct permissions")) }
+            _state.update { it.copy(status = ConnectionStatus.Error("Missing Wi-Fi Direct permissions", R.string.error_permission_missing)) }
             return
         }
 
         if (wifiP2pManager == null || channel == null) {
-            _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct Hardware Unavailable")) }
+            _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct Hardware Unavailable", R.string.error_wifi_unsupported)) }
             return
         }
 

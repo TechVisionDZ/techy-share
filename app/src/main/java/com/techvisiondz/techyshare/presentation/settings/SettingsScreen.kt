@@ -1,5 +1,6 @@
 package com.techvisiondz.techyshare.presentation.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyshare.R
 import com.techvisiondz.techyshare.domain.model.ConnectionType
+import com.techvisiondz.techyshare.presentation.components.TechyShareLogo
 import com.techvisiondz.techyshare.settings.AppSettings
 import com.techvisiondz.techyshare.settings.LanguageOption
 import com.techvisiondz.techyshare.settings.ThemeMode
@@ -46,6 +48,7 @@ fun SettingsScreen(
     onUpdateThemeMode: (ThemeMode) -> Unit,
     onUpdatePreferredTransport: (ConnectionType) -> Unit,
     onUpdateLanguage: (LanguageOption) -> Unit,
+    currentLanguage: LanguageOption = settings.language,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -203,17 +206,40 @@ fun SettingsScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                Row {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     FilterChip(
-                        selected = settings.language == LanguageOption.ENGLISH,
-                        onClick = { onUpdateLanguage(LanguageOption.ENGLISH) },
-                        label = { Text(stringResource(R.string.language_english)) },
-                        modifier = Modifier.padding(end = 8.dp)
+                        selected = currentLanguage == LanguageOption.SYSTEM,
+                        onClick = { onUpdateLanguage(LanguageOption.SYSTEM) },
+                        label = { Text(stringResource(R.string.language_system)) }
                     )
                     FilterChip(
-                        selected = settings.language == LanguageOption.ARABIC,
+                        selected = currentLanguage == LanguageOption.ENGLISH,
+                        onClick = { onUpdateLanguage(LanguageOption.ENGLISH) },
+                        label = { Text(LanguageOption.ENGLISH.displayName) }
+                    )
+                    FilterChip(
+                        selected = currentLanguage == LanguageOption.ARABIC,
                         onClick = { onUpdateLanguage(LanguageOption.ARABIC) },
-                        label = { Text(stringResource(R.string.language_arabic)) }
+                        label = { Text(LanguageOption.ARABIC.displayName) }
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    FilterChip(
+                        selected = currentLanguage == LanguageOption.FRENCH,
+                        onClick = { onUpdateLanguage(LanguageOption.FRENCH) },
+                        label = { Text(LanguageOption.FRENCH.displayName) }
+                    )
+                    FilterChip(
+                        selected = currentLanguage == LanguageOption.RUSSIAN,
+                        onClick = { onUpdateLanguage(LanguageOption.RUSSIAN) },
+                        label = { Text(LanguageOption.RUSSIAN.displayName) }
                     )
                 }
             }
@@ -293,6 +319,8 @@ fun SettingsScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()
         ) {
+            TechyShareLogo(size = 44.dp)
+            Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Info,

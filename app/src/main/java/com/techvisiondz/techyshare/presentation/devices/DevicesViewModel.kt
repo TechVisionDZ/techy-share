@@ -44,9 +44,8 @@ class DevicesViewModel(
         initialValue = DevicesUiState()
     )
 
-    init {
-        startScan()
-    }
+    // No auto-scan in init: scanning only starts once the permission gate
+    // confirms every runtime permission and device state is satisfied.
 
     fun startScan() {
         viewModelScope.launch {

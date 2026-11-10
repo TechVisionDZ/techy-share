@@ -10,5 +10,13 @@ sealed interface ConnectionStatus {
         val isGroupOwner: Boolean = false,
         val groupOwnerAddress: String = ""
     ) : ConnectionStatus
-    data class Error(val message: String) : ConnectionStatus
+    data class Error(
+        val message: String,
+        /**
+         * Optional localized string resource. When set, the UI shows the
+         * translated version; [message] remains as a plain-text fallback for
+         * logs and non-UI consumers.
+         */
+        val messageRes: Int? = null
+    ) : ConnectionStatus
 }

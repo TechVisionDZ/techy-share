@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.TechyShare" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.TechyShare" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Dark cold-start window background matching the app surface,
+             to avoid a white flash before Compose renders. -->
+        <item name="android:windowBackground">#FF080D0A</item>
+    </style>
 </resources>

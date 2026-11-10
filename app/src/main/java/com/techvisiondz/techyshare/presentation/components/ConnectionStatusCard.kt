@@ -77,7 +77,7 @@ fun ConnectionStatusCard(
                 Row {
                     Icon(
                         imageVector = Icons.Default.Wifi,
-                        contentDescription = "Wi-Fi Direct",
+                        contentDescription = stringResource(R.string.wifi_direct_desc),
                         tint = if (activeTransport == ConnectionType.WIFI_DIRECT) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -88,7 +88,7 @@ fun ConnectionStatusCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         imageVector = Icons.Default.Bluetooth,
-                        contentDescription = "Bluetooth",
+                        contentDescription = stringResource(R.string.bluetooth_desc),
                         tint = if (activeTransport == ConnectionType.BLUETOOTH) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -102,9 +102,15 @@ fun ConnectionStatusCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             val statusText = when (status) {
-                is ConnectionStatus.Connected -> "Connected to ${status.peer.name}" + if (status.isGroupOwner) " (Host)" else ""
-                is ConnectionStatus.Connecting -> "Connecting to ${status.deviceName}..."
-                is ConnectionStatus.Error -> status.message
+                is ConnectionStatus.Connected -> {
+                    if (status.isGroupOwner) {
+                        stringResource(R.string.status_connected_host, status.peer.name)
+                    } else {
+                        stringResource(R.string.status_connected_to, status.peer.name)
+                    }
+                }
+                is ConnectionStatus.Connecting -> stringResource(R.string.status_connecting_to, status.deviceName)
+                is ConnectionStatus.Error -> status.messageRes?.let { stringResource(it) } ?: status.message
                 ConnectionStatus.Discovering -> stringResource(R.string.searching_devices)
                 ConnectionStatus.Disconnected -> stringResource(R.string.status_idle)
             }

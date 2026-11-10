@@ -1,0 +1,166 @@
+<resources>
+    <string name="app_name">Techy Share</string>
+    <string name="app_tagline">Partage de fichiers local, rapide, sécurisé et hors ligne</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_send">Envoyer</string>
+    <string name="nav_receive">Recevoir</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="nav_devices">Appareils</string>
+    <string name="nav_transfer">Transfert</string>
+    <string name="back">Retour</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Techy Share</string>
+    <string name="home_subtitle">Transfert de fichiers direct entre appareils locaux</string>
+    <string name="send_files">ENVOYER DES FICHIERS</string>
+    <string name="send_files_desc">Partagez photos, vidéos, applications et documents à proximité</string>
+    <string name="receive_files">RECEVOIR DES FICHIERS</string>
+    <string name="receive_files_desc">Devenez détectable pour recevoir des fichiers entrants</string>
+    <string name="connection_status">État de la connexion</string>
+    <string name="status_ready">Prêt pour le transfert local</string>
+    <string name="status_wifi_direct">Wi-Fi Direct actif</string>
+    <string name="status_bluetooth">Bluetooth en veille</string>
+    <string name="status_idle">Inactif - aucun transfert en cours</string>
+    <string name="recent_transfers">Activité récente</string>
+    <string name="view_all">Tout afficher</string>
+
+    <!-- Send Screen & File Selector -->
+    <string name="send_title">Sélectionner les fichiers à envoyer</string>
+    <string name="select_files">Parcourir et ajouter des fichiers</string>
+    <string name="select_files_desc">Choisissez photos, vidéos, audio, documents ou APK</string>
+    <string name="select_folder">Sélectionner un dossier</string>
+    <string name="select_folder_desc">Sélectionnez un dossier entier et ses sous-dossiers</string>
+    <string name="category_all">Tous les fichiers</string>
+    <string name="category_images">Images</string>
+    <string name="category_videos">Vidéos</string>
+    <string name="category_audio">Audio</string>
+    <string name="category_documents">Documents</string>
+    <string name="category_apks">APK</string>
+    <string name="selected_files_header">Fichiers sélectionnés (%1$d)</string>
+    <string name="total_size">Taille totale : %1$s</string>
+    <string name="clear_selection">Effacer la sélection</string>
+    <string name="remove_file">Retirer le fichier</string>
+    <string name="no_files_selected">Aucun fichier sélectionné pour le moment</string>
+    <string name="no_files_selected_desc">Touchez ci-dessus pour choisir des fichiers à partager depuis votre stockage</string>
+    <string name="btn_continue_to_devices">Trouver les appareils à proximité</string>
+
+    <!-- Devices Screen -->
+    <string name="devices_title">Appareils à proximité</string>
+    <string name="searching_devices">Recherche d\'appareils à proximité…</string>
+    <string name="searching_devices_desc">Vérifiez que le mode Réception est activé sur l\'autre appareil</string>
+    <string name="available_devices">Appareils disponibles (%1$d)</string>
+    <string name="no_devices_found">Aucun appareil trouvé à proximité</string>
+    <string name="no_devices_found_desc">Assurez-vous que le téléphone destinataire est proche et que Techy Share est ouvert sur son écran de réception.</string>
+    <string name="btn_scan_again">Relancer la recherche</string>
+    <string name="btn_connect">Connecter</string>
+    <string name="btn_connecting">Connexion…</string>
+    <string name="btn_connected">Connecté</string>
+    <string name="connection_failed">Échec de la connexion. Touchez pour réessayer.</string>
+    <string name="start_transfer_btn">Démarrer le transfert</string>
+
+    <!-- Connectivity Errors & Hardware Messages -->
+    <string name="error_wifi_disabled">Le Wi-Fi est désactivé. Activez le Wi-Fi dans les réglages de l\'appareil.</string>
+    <string name="error_wifi_unsupported">Wi-Fi Direct n\'est pas pris en charge sur cet appareil.</string>
+    <string name="error_location_disabled">Les services de localisation sont désactivés. Activez la localisation pour détecter les appareils à proximité.</string>
+    <string name="error_permission_missing">Les autorisations nécessaires à la détection Wi-Fi Direct sont absentes.</string>
+    <string name="error_discovery_failed">Échec de la détection d\'appareils (%1$s).</string>
+    <string name="error_connection_failed_msg">Échec de la connexion à %1$s.</string>
+    <string name="error_connection_lost">La connexion à %1$s a été perdue.</string>
+    <string name="status_connected_to">Connecté à %1$s</string>
+    <string name="status_connected_host">Connecté à %1$s (hôte)</string>
+    <string name="status_connecting_to">Connexion à %1$s…</string>
+    <string name="permission_grant_btn">Accorder les autorisations</string>
+    <string name="group_owner_label">Propriétaire du groupe (hôte)</string>
+    <string name="client_device_label">Appareil client</string>
+
+    <!-- Permission Onboarding -->
+    <string name="permission_gate_title">Autorisations nécessaires pour partager</string>
+    <string name="permission_gate_rationale">Techy Share n\'utilise les autorisations d\'appareils à proximité que pour détecter et connecter des appareils physiquement proches de vous. Vos fichiers ne partent jamais sur Internet.</string>
+    <string name="permission_gate_missing_header">Pour partager avec les appareils à proximité, autorisez les éléments suivants :</string>
+    <string name="permission_gate_grant_btn">Accorder les autorisations</string>
+    <string name="permission_gate_open_settings">Ouvrir les paramètres de l\'application</string>
+    <string name="permission_gate_permanently_denied">Une autorisation requise a été refusée de façon permanente. Activez-la dans les paramètres Android pour continuer.</string>
+    <string name="permission_reason_nearby_wifi">Appareils Wi-Fi à proximité — détecter et connecter des appareils via Wi-Fi Direct</string>
+    <string name="permission_reason_fine_location">Position précise — requise sur cette version d\'Android pour détecter les appareils à proximité (jamais utilisée pour vous suivre)</string>
+    <string name="permission_reason_coarse_location">Position approximative — requise avec la position précise sur cette version d\'Android</string>
+    <string name="permission_reason_bluetooth_scan">Appareils Bluetooth à proximité — détecter et connecter des appareils proches</string>
+    <string name="permission_reason_bluetooth_connect">Connexion Bluetooth — accepter les connexions des appareils à proximité</string>
+    <string name="permission_reason_generic">Une autorisation requise pour la détection d\'appareils</string>
+    <string name="permission_open_wifi_btn">Activer le Wi-Fi</string>
+    <string name="permission_open_location_btn">Activer la localisation</string>
+
+    <!-- Receive Screen -->
+    <string name="receive_title">Recevoir des fichiers</string>
+    <string name="device_visible">Appareil visible et prêt</string>
+    <string name="device_visible_desc">D\'autres appareils peuvent détecter votre appareil sur le réseau local</string>
+    <string name="waiting_for_sender">En attente d\'une connexion entrante…</string>
+    <string name="receiving_mode_off">Mode réception désactivé</string>
+    <string name="receiving_mode_off_desc">Activez l\'interrupteur ci-dessus pour rendre votre appareil visible</string>
+    <string name="device_label">Appareil : %1$s</string>
+    <string name="qr_pin_title">Code QR et code PIN de connexion directe</string>
+    <string name="qr_pin_desc">L\'expéditeur peut scanner ou saisir le PIN : %1$s</string>
+    <string name="incoming_transfer_prompt">Demande de transfert entrante</string>
+    <string name="incoming_transfer_from">%1$s souhaite envoyer :\n\"%2$s\" (%3$s)</string>
+    <string name="accept">Accepter</string>
+    <string name="decline">Refuser</string>
+
+    <!-- Transfer Screen -->
+    <string name="transfer_title">Transfert de fichiers</string>
+    <string name="transferring_file">Transfert de %1$s</string>
+    <string name="transfer_progress">%1$s sur %2$s (%3$d%%)</string>
+    <string name="transfer_speed">Vitesse : %1$s</string>
+    <string name="eta_remaining">Temps restant : %1$s</string>
+    <string name="status_in_progress">Transfert en cours…</string>
+    <string name="status_paused">Transfert en pause</string>
+    <string name="status_completed">Transfert terminé avec succès !</string>
+    <string name="status_failed">Échec du transfert</string>
+    <string name="status_cancelled">Transfert annulé</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_resume">Reprendre</string>
+    <string name="btn_cancel">Annuler</string>
+    <string name="btn_done">Terminé</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Historique des transferts</string>
+    <string name="history_empty">Aucun historique de transfert enregistré pour le moment.</string>
+    <string name="clear_history">Effacer l\'historique</string>
+    <string name="clear_history_confirm_title">Effacer l\'historique ?</string>
+    <string name="clear_history_confirm_msg">Voulez-vous vraiment supprimer tous les journaux de transfert ? Cette action est irréversible.</string>
+    <string name="search_history">Rechercher des transferts…</string>
+    <string name="tab_all">Tous</string>
+    <string name="tab_sent">Envoyés</string>
+    <string name="tab_received">Reçus</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Paramètres</string>
+    <string name="device_name">Nom de l\'appareil</string>
+    <string name="device_name_hint">Saisir un nom personnalisé pour l\'appareil</string>
+    <string name="preferred_transfer_method">Stratégie de transfert préférée</string>
+    <string name="method_wifi">Wi-Fi Direct (haute vitesse - jusqu\'à 300 Mbit/s)</string>
+    <string name="method_bluetooth">Bluetooth (solution de secours basse consommation)</string>
+    <string name="appearance">Apparence et thème</string>
+    <string name="theme_system">Valeur par défaut du système</string>
+    <string name="theme_dark">Mode sombre</string>
+    <string name="theme_light">Mode clair</string>
+    <string name="language">Langue</string>
+    <string name="language_system">Langue du système</string>
+    <!-- Language names are intentionally shown in their own language and never translated. -->
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_french">Français</string>
+    <string name="language_russian">Русский</string>
+    <string name="storage_info">Emplacement d\'enregistrement</string>
+    <string name="storage_path">Stockage interne &gt; Download &gt; TechyShare</string>
+    <string name="offline_guarantee">Totalement hors ligne et privé</string>
+    <string name="offline_guarantee_desc">Techy Share fonctionne entièrement hors ligne, sans serveur cloud, sans suivi Internet et sans compte utilisateur.</string>
+    <string name="about_app">À propos de Techy Share</string>
+    <string name="version_info">Version 1.0.0 (build 100)</string>
+    <string name="developer_info">Développé par TechVision DZ</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="wifi_direct_desc">Wi-Fi Direct</string>
+    <string name="bluetooth_desc">Bluetooth</string>
+</resources>

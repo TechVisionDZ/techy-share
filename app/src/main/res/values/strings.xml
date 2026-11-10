@@ -31,6 +31,8 @@
     <string name="send_title">Select Files to Send</string>
     <string name="select_files">Browse &amp; Add Files</string>
     <string name="select_files_desc">Choose photos, videos, audio, documents or APKs</string>
+    <string name="select_folder">Select Folder</string>
+    <string name="select_folder_desc">Select an entire folder and subfolders</string>
     <string name="category_all">All Files</string>
     <string name="category_images">Images</string>
     <string name="category_videos">Videos</string>
@@ -62,13 +64,33 @@
     <!-- Connectivity Errors & Hardware Messages -->
     <string name="error_wifi_disabled">Wi-Fi is disabled. Please turn on Wi-Fi in your device settings.</string>
     <string name="error_wifi_unsupported">Wi-Fi Direct is not supported on this device.</string>
+    <string name="error_location_disabled">Location services are off. Turn on location to discover nearby devices.</string>
     <string name="error_permission_missing">Permissions required for Wi-Fi Direct discovery are missing.</string>
     <string name="error_discovery_failed">Peer discovery failed (%1$s).</string>
     <string name="error_connection_failed_msg">Connection to %1$s failed.</string>
     <string name="error_connection_lost">Connection to %1$s was lost.</string>
+    <string name="status_connected_to">Connected to %1$s</string>
+    <string name="status_connected_host">Connected to %1$s (Host)</string>
+    <string name="status_connecting_to">Connecting to %1$s…</string>
     <string name="permission_grant_btn">Grant Permissions</string>
     <string name="group_owner_label">Group Owner (Host)</string>
     <string name="client_device_label">Client Device</string>
+
+    <!-- Permission Onboarding -->
+    <string name="permission_gate_title">Permissions needed to share</string>
+    <string name="permission_gate_rationale">Techy Share only uses nearby-device permissions to find and connect to devices physically close to you. Your files are never sent to the internet.</string>
+    <string name="permission_gate_missing_header">To share with nearby devices, allow the following:</string>
+    <string name="permission_gate_grant_btn">Grant permissions</string>
+    <string name="permission_gate_open_settings">Open app settings</string>
+    <string name="permission_gate_permanently_denied">A required permission was permanently denied. Enable it in Android Settings to continue.</string>
+    <string name="permission_reason_nearby_wifi">Nearby Wi-Fi devices — find and connect to devices over Wi-Fi Direct</string>
+    <string name="permission_reason_fine_location">Precise location — required on this Android version to discover nearby devices (never used to track you)</string>
+    <string name="permission_reason_coarse_location">Approximate location — required together with precise location on this Android version</string>
+    <string name="permission_reason_bluetooth_scan">Nearby Bluetooth devices — discover and connect to nearby devices</string>
+    <string name="permission_reason_bluetooth_connect">Bluetooth connection — accept connections from nearby devices</string>
+    <string name="permission_reason_generic">A permission required for device discovery</string>
+    <string name="permission_open_wifi_btn">Turn on Wi-Fi</string>
+    <string name="permission_open_location_btn">Turn on location</string>
 
     <!-- Receive Screen -->
     <string name="receive_title">Receive Files</string>
@@ -77,9 +99,11 @@
     <string name="waiting_for_sender">Waiting for incoming connection…</string>
     <string name="receiving_mode_off">Receiving Mode Disabled</string>
     <string name="receiving_mode_off_desc">Turn on the toggle above to make your device visible</string>
+    <string name="device_label">Device: %1$s</string>
     <string name="qr_pin_title">QR Code &amp; Direct Connection PIN</string>
     <string name="qr_pin_desc">Senders can scan or enter PIN: %1$s</string>
     <string name="incoming_transfer_prompt">Incoming Transfer Request</string>
+    <string name="incoming_transfer_from">%1$s wants to send:\n\"%2$s\" (%3$s)</string>
     <string name="accept">Accept</string>
     <string name="decline">Decline</string>
 
@@ -90,6 +114,7 @@
     <string name="transfer_speed">Speed: %1$s</string>
     <string name="eta_remaining">ETA: %1$s</string>
     <string name="status_in_progress">Transfer in Progress…</string>
+    <string name="status_paused">Transfer Paused</string>
     <string name="status_completed">Transfer Completed Successfully!</string>
     <string name="status_failed">Transfer Failed</string>
     <string name="status_cancelled">Transfer Cancelled</string>
@@ -120,9 +145,13 @@
     <string name="theme_system">System Default</string>
     <string name="theme_dark">Dark Mode</string>
     <string name="theme_light">Light Mode</string>
-    <string name="language">Language / اللغة</string>
-    <string name="language_english">English (LTR)</string>
-    <string name="language_arabic">العربية (RTL)</string>
+    <string name="language">Language</string>
+    <string name="language_system">System default</string>
+    <!-- Language names are intentionally shown in their own language and never translated. -->
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_french">Français</string>
+    <string name="language_russian">Русский</string>
     <string name="storage_info">Storage Save Location</string>
     <string name="storage_path">Internal Storage > Download > TechyShare</string>
     <string name="offline_guarantee">100% Offline &amp; Private</string>
@@ -130,4 +159,8 @@
     <string name="about_app">About Techy Share</string>
     <string name="version_info">Version 1.0.0 (Build 100)</string>
     <string name="developer_info">Developed by TechVision DZ</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="wifi_direct_desc">Wi-Fi Direct</string>
+    <string name="bluetooth_desc">Bluetooth</string>
 </resources>

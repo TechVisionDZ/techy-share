@@ -125,7 +125,7 @@ fun TransferScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             val statusText = when (uiState.status) {
-                TransferStatus.IN_PROGRESS -> if (uiState.isPaused) "Transfer Paused" else stringResource(R.string.status_in_progress)
+                TransferStatus.IN_PROGRESS -> if (uiState.isPaused) stringResource(R.string.status_paused) else stringResource(R.string.status_in_progress)
                 TransferStatus.COMPLETED -> stringResource(R.string.status_completed)
                 TransferStatus.FAILED -> stringResource(R.string.status_failed)
                 TransferStatus.CANCELLED -> stringResource(R.string.status_cancelled)

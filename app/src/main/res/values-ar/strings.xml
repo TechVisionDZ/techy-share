@@ -31,6 +31,8 @@
     <string name="send_title">حدد الملفات للإرسال</string>
     <string name="select_files">استعراض وإضافة الملفات</string>
     <string name="select_files_desc">اختر الصور والفيديوهات والتطبيقات والمستندات</string>
+    <string name="select_folder">اختيار مجلد</string>
+    <string name="select_folder_desc">اختر مجلداً كاملاً مع مجلداته الفرعية</string>
     <string name="category_all">جميع الملفات</string>
     <string name="category_images">الصور</string>
     <string name="category_videos">الفيديوهات</string>
@@ -62,13 +64,33 @@
     <!-- Connectivity Errors & Hardware Messages -->
     <string name="error_wifi_disabled">خدمة واي فاي معطلة. يرجى تفعيل الواي فاي من إعدادات الجهاز.</string>
     <string name="error_wifi_unsupported">خدمة واي فاي المباشر غير مدعومة على هذا الجهاز.</string>
+    <string name="error_location_disabled">خدمات الموقع معطلة. فعّل الموقع لاكتشاف الأجهزة القريبة.</string>
     <string name="error_permission_missing">الأذونات المطلوبة لاكتشاف واي فاي المباشر مفقودة.</string>
     <string name="error_discovery_failed">فشل البحث عن الأجهزة (%1$s).</string>
     <string name="error_connection_failed_msg">فشل الاتصال بالجهاز %1$s.</string>
     <string name="error_connection_lost">انقطع الاتصال بالجهاز %1$s.</string>
+    <string name="status_connected_to">متصل بـ %1$s</string>
+    <string name="status_connected_host">متصل بـ %1$s (المستضيف)</string>
+    <string name="status_connecting_to">جاري الاتصال بـ %1$s…</string>
     <string name="permission_grant_btn">منح الأذونات</string>
     <string name="group_owner_label">مالك المجموعة (المستضيف)</string>
     <string name="client_device_label">جهاز العميل</string>
+
+    <!-- Permission Onboarding -->
+    <string name="permission_gate_title">أذونات مطلوبة للمشاركة</string>
+    <string name="permission_gate_rationale">يستخدم تيكي شير أذونات الأجهزة القريبة فقط لاكتشاف الأجهزة القريبة منك والاتصال بها. لا تُرسل ملفاتك أبداً إلى الإنترنت.</string>
+    <string name="permission_gate_missing_header">لمشاركة الملفات مع الأجهزة القريبة، اسمح بما يلي:</string>
+    <string name="permission_gate_grant_btn">منح الأذونات</string>
+    <string name="permission_gate_open_settings">فتح إعدادات التطبيق</string>
+    <string name="permission_gate_permanently_denied">تم رفض أحد الأذونات المطلوبة بشكل دائم. فعّله من إعدادات أندرويد للمتابعة.</string>
+    <string name="permission_reason_nearby_wifi">أجهزة واي فاي القريبة — اكتشاف الأجهزة والاتصال بها عبر واي فاي المباشر</string>
+    <string name="permission_reason_fine_location">الموقع الدقيق — مطلوب في هذا الإصدار من أندرويد لاكتشاف الأجهزة القريبة (لا يُستخدم أبداً لتتبعك)</string>
+    <string name="permission_reason_coarse_location">الموقع التقريبي — مطلوب مع الموقع الدقيق في هذا الإصدار من أندرويد</string>
+    <string name="permission_reason_bluetooth_scan">أجهزة البلوتوث القريبة — اكتشاف الأجهزة القريبة والاتصال بها</string>
+    <string name="permission_reason_bluetooth_connect">اتصال البلوتوث — قبول الاتصالات من الأجهزة القريبة</string>
+    <string name="permission_reason_generic">إذن مطلوب لاكتشاف الأجهزة</string>
+    <string name="permission_open_wifi_btn">تشغيل الواي فاي</string>
+    <string name="permission_open_location_btn">تشغيل الموقع</string>
 
     <!-- Receive Screen -->
     <string name="receive_title">استلام الملفات</string>
@@ -77,9 +99,11 @@
     <string name="waiting_for_sender">في انتظار الاتصال الوارد…</string>
     <string name="receiving_mode_off">وضع الاستلام معطّل</string>
     <string name="receiving_mode_off_desc">قم بتشغيل المفتاح أعلاه لجعل جهازك مرئياً</string>
+    <string name="device_label">الجهاز: %1$s</string>
     <string name="qr_pin_title">رمز الاستجابة السريعة ورقم PIN</string>
     <string name="qr_pin_desc">يمكن للمرسل المسح أو إدخال رقم PIN: %1$s</string>
     <string name="incoming_transfer_prompt">طلب نقل وارد</string>
+    <string name="incoming_transfer_from">يريد %1$s إرسال:\n\"%2$s\" (%3$s)</string>
     <string name="accept">قبول</string>
     <string name="decline">رفض</string>
 
@@ -90,6 +114,7 @@
     <string name="transfer_speed">السرعة: %1$s</string>
     <string name="eta_remaining">الوقت المتبقي: %1$s</string>
     <string name="status_in_progress">جاري النقل…</string>
+    <string name="status_paused">تم إيقاف النقل مؤقتاً</string>
     <string name="status_completed">تم النقل بنجاح!</string>
     <string name="status_failed">فشل النقل</string>
     <string name="status_cancelled">تم إلغاء النقل</string>
@@ -103,7 +128,7 @@
     <string name="history_empty">لا يوجد سجل نقل مسجل حتى الآن.</string>
     <string name="clear_history">مسح السجل</string>
     <string name="clear_history_confirm_title">مسح السجل؟</string>
-    <string name="clear_history_confirm_msg">هل أنت تأكد من أنك تريد مسح جميع سجلات النقل؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="clear_history_confirm_msg">هل أنت متأكد من أنك تريد مسح جميع سجلات النقل؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="search_history">البحث في عمليات النقل…</string>
     <string name="tab_all">الكل</string>
     <string name="tab_sent">مرسلة</string>
@@ -120,14 +145,22 @@
     <string name="theme_system">افتراضي النظام</string>
     <string name="theme_dark">الوضع الداكن</string>
     <string name="theme_light">الوضع الفاتح</string>
-    <string name="language">اللغة / Language</string>
-    <string name="language_english">English (LTR)</string>
-    <string name="language_arabic">العربية (RTL)</string>
+    <string name="language">اللغة</string>
+    <string name="language_system">لغة النظام</string>
+    <!-- Language names are intentionally shown in their own language and never translated. -->
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_french">Français</string>
+    <string name="language_russian">Русский</string>
     <string name="storage_info">موقع حفظ الملفات</string>
-    <string name="storage_path">الذاكرة الداخلية > Download > TechyShare</string>
+    <string name="storage_path">الذاكرة الداخلية &gt; Download &gt; TechyShare</string>
     <string name="offline_guarantee">100% محلي وخاص</string>
     <string name="offline_guarantee_desc">يعمل تيكي شير دون الحاجة إلى خوادم سحابية أو تتبع أو حسابات مستخدمين.</string>
     <string name="about_app">عن تيكي شير</string>
     <string name="version_info">الإصدار 1.0.0 (الإصدار 100)</string>
     <string name="developer_info">تطوير TechVision DZ</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="wifi_direct_desc">واي فاي المباشر</string>
+    <string name="bluetooth_desc">البلوتوث</string>
 </resources>

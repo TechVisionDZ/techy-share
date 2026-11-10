@@ -25,6 +25,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -34,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyshare.R
 import com.techvisiondz.techyshare.core.util.FormatUtils
 import com.techvisiondz.techyshare.domain.model.PeerDevice
+import com.techvisiondz.techyshare.presentation.components.PermissionGate
 import com.techvisiondz.techyshare.presentation.components.RadarPulseAnimation
 
 @Composable
@@ -44,8 +50,38 @@ fun ReceiveScreen(
     onDeclineIncoming: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Permission onboarding for the receive transport: the visibility toggle,
+    // radar and QR/PIN panel are only usable once required permissions and
+    // device states are satisfied. Once the gate opens (including after
+    // returning from Settings), receiving is (re)started automatically so the
+    // user does not have to toggle it manually.
+    PermissionGate(modifier = modifier) {
+        var restartRequested by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            if (!restartRequested) {
+                restartRequested = true
+                if (uiState.isReceivingActive) onToggleReceiving(true)
+            }
+        }
+
+        ReceiveContent(
+            uiState = uiState,
+            onToggleReceiving = onToggleReceiving,
+            onAcceptIncoming = onAcceptIncoming,
+            onDeclineIncoming = onDeclineIncoming
+        )
+    }
+}
+
+@Composable
+private fun ReceiveContent(
+    uiState: ReceiveUiState,
+    onToggleReceiving: (Boolean) -> Unit,
+    onAcceptIncoming: () -> Unit,
+    onDeclineIncoming: () -> Unit
+) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
@@ -102,7 +138,7 @@ fun ReceiveScreen(
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Device: ${uiState.deviceName}",
+            text = stringResource(R.string.device_label, uiState.deviceName),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -191,7 +227,7 @@ private fun IncomingRequestCard(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "${peer.name} wants to send:\n\"$fileName\" (${FormatUtils.formatFileSize(fileSize)})",
+                text = stringResource(R.string.incoming_transfer_from, peer.name, fileName, FormatUtils.formatFileSize(fileSize)),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer

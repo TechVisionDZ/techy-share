@@ -1,5 +1,6 @@
 package com.techvisiondz.techyshare
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ import com.techvisiondz.techyshare.presentation.send.SendViewModel
 import com.techvisiondz.techyshare.presentation.settings.SettingsViewModel
 import com.techvisiondz.techyshare.presentation.transfer.TransferViewModel
 import com.techvisiondz.techyshare.settings.AppSettings
+import com.techvisiondz.techyshare.settings.AppLocale
 import com.techvisiondz.techyshare.settings.ThemeMode
 
 class MainActivity : ComponentActivity() {
@@ -37,6 +39,17 @@ class MainActivity : ComponentActivity() {
     private val receiveViewModel by lazy { ReceiveViewModel(connectivityManager, settingsRepository, fileTransferEngine) }
     private val historyViewModel by lazy { HistoryViewModel(historyRepository) }
     private val settingsViewModel by lazy { SettingsViewModel(settingsRepository) }
+
+    /**
+     * Applies the user's selected language (Arabic, English, French, Russian
+     * or system default) to the whole activity before any resource is inflated,
+     * so string resources, plurals and layout direction are consistent on all
+     * Android versions. On Android 13+ the platform per-app locale takes
+     * precedence when set.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.resolveContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

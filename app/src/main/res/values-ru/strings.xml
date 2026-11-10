@@ -1,0 +1,166 @@
+<resources>
+    <string name="app_name">Techy Share</string>
+    <string name="app_tagline">Быстрый и безопасный локальный обмен файлами без интернета</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_send">Отправка</string>
+    <string name="nav_receive">Приём</string>
+    <string name="nav_history">История</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_devices">Устройства</string>
+    <string name="nav_transfer">Передача</string>
+    <string name="back">Назад</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Techy Share</string>
+    <string name="home_subtitle">Прямая передача файлов между локальными устройствами</string>
+    <string name="send_files">ОТПРАВИТЬ ФАЙЛЫ</string>
+    <string name="send_files_desc">Делитесь фото, видео, приложениями и документами поблизости</string>
+    <string name="receive_files">ПОЛУЧИТЬ ФАЙЛЫ</string>
+    <string name="receive_files_desc">Станьте видимыми для приёма входящих файлов</string>
+    <string name="connection_status">Состояние подключения</string>
+    <string name="status_ready">Готов к локальной передаче</string>
+    <string name="status_wifi_direct">Wi-Fi Direct активен</string>
+    <string name="status_bluetooth">Bluetooth в режиме ожидания</string>
+    <string name="status_idle">Простой — нет активных передач</string>
+    <string name="recent_transfers">Последняя активность</string>
+    <string name="view_all">Показать все</string>
+
+    <!-- Send Screen & File Selector -->
+    <string name="send_title">Выберите файлы для отправки</string>
+    <string name="select_files">Просмотр и добавление файлов</string>
+    <string name="select_files_desc">Выберите фото, видео, аудио, документы или APK</string>
+    <string name="select_folder">Выбрать папку</string>
+    <string name="select_folder_desc">Выберите целую папку со всеми подпапками</string>
+    <string name="category_all">Все файлы</string>
+    <string name="category_images">Изображения</string>
+    <string name="category_videos">Видео</string>
+    <string name="category_audio">Аудио</string>
+    <string name="category_documents">Документы</string>
+    <string name="category_apks">APK</string>
+    <string name="selected_files_header">Выбрано файлов: %1$d</string>
+    <string name="total_size">Общий размер: %1$s</string>
+    <string name="clear_selection">Очистить выбор</string>
+    <string name="remove_file">Убрать файл</string>
+    <string name="no_files_selected">Файлы пока не выбраны</string>
+    <string name="no_files_selected_desc">Нажмите выше, чтобы выбрать файлы из памяти устройства для отправки</string>
+    <string name="btn_continue_to_devices">Найти устройства поблизости</string>
+
+    <!-- Devices Screen -->
+    <string name="devices_title">Устройства поблизости</string>
+    <string name="searching_devices">Поиск устройств поблизости…</string>
+    <string name="searching_devices_desc">Убедитесь, что на другом устройстве включён режим приёма</string>
+    <string name="available_devices">Доступные устройства (%1$d)</string>
+    <string name="no_devices_found">Устройства поблизости не найдены</string>
+    <string name="no_devices_found_desc">Убедитесь, что телефон получателя рядом и на нём открыт экран приёма Techy Share.</string>
+    <string name="btn_scan_again">Искать снова</string>
+    <string name="btn_connect">Подключить</string>
+    <string name="btn_connecting">Подключение…</string>
+    <string name="btn_connected">Подключено</string>
+    <string name="connection_failed">Не удалось подключиться. Нажмите для повтора.</string>
+    <string name="start_transfer_btn">Начать передачу файлов</string>
+
+    <!-- Connectivity Errors & Hardware Messages -->
+    <string name="error_wifi_disabled">Wi-Fi отключён. Включите Wi-Fi в настройках устройства.</string>
+    <string name="error_wifi_unsupported">Wi-Fi Direct не поддерживается на этом устройстве.</string>
+    <string name="error_location_disabled">Службы геолокации выключены. Включите геолокацию, чтобы находить устройства поблизости.</string>
+    <string name="error_permission_missing">Отсутствуют разрешения, необходимые для поиска устройств через Wi-Fi Direct.</string>
+    <string name="error_discovery_failed">Не удалось выполнить поиск устройств (%1$s).</string>
+    <string name="error_connection_failed_msg">Не удалось подключиться к %1$s.</string>
+    <string name="error_connection_lost">Соединение с %1$s потеряно.</string>
+    <string name="status_connected_to">Подключено к %1$s</string>
+    <string name="status_connected_host">Подключено к %1$s (хост)</string>
+    <string name="status_connecting_to">Подключение к %1$s…</string>
+    <string name="permission_grant_btn">Выдать разрешения</string>
+    <string name="group_owner_label">Владелец группы (хост)</string>
+    <string name="client_device_label">Клиентское устройство</string>
+
+    <!-- Permission Onboarding -->
+    <string name="permission_gate_title">Разрешения, необходимые для обмена</string>
+    <string name="permission_gate_rationale">Techy Share использует разрешения для работы с ближайшими устройствами только чтобы находить и подключаться к устройствам рядом с вами. Ваши файлы никогда не отправляются в интернет.</string>
+    <string name="permission_gate_missing_header">Чтобы обмениваться файлами с устройствами поблизости, разрешите следующее:</string>
+    <string name="permission_gate_grant_btn">Выдать разрешения</string>
+    <string name="permission_gate_open_settings">Открыть настройки приложения</string>
+    <string name="permission_gate_permanently_denied">Необходимое разрешение было отклонено навсегда. Включите его в настройках Android, чтобы продолжить.</string>
+    <string name="permission_reason_nearby_wifi">Ближайшие Wi-Fi-устройства — находить устройства и подключаться к ним через Wi-Fi Direct</string>
+    <string name="permission_reason_fine_location">Точное местоположение — требуется на этой версии Android для поиска устройств поблизости (никогда не используется для слежки за вами)</string>
+    <string name="permission_reason_coarse_location">Примерное местоположение — требуется вместе с точным на этой версии Android</string>
+    <string name="permission_reason_bluetooth_scan">Ближайшие Bluetooth-устройства — находить устройства поблизости и подключаться к ним</string>
+    <string name="permission_reason_bluetooth_connect">Bluetooth-подключение — принимать подключения от ближайших устройств</string>
+    <string name="permission_reason_generic">Разрешение, необходимое для поиска устройств</string>
+    <string name="permission_open_wifi_btn">Включить Wi-Fi</string>
+    <string name="permission_open_location_btn">Включить геолокацию</string>
+
+    <!-- Receive Screen -->
+    <string name="receive_title">Приём файлов</string>
+    <string name="device_visible">Устройство видно и готово</string>
+    <string name="device_visible_desc">Другие устройства могут обнаружить ваше устройство в локальной сети</string>
+    <string name="waiting_for_sender">Ожидание входящего подключения…</string>
+    <string name="receiving_mode_off">Режим приёма отключён</string>
+    <string name="receiving_mode_off_desc">Включите переключатель выше, чтобы сделать устройство видимым</string>
+    <string name="device_label">Устройство: %1$s</string>
+    <string name="qr_pin_title">QR-код и PIN-код прямого подключения</string>
+    <string name="qr_pin_desc">Отправитель может отсканировать или ввести PIN-код: %1$s</string>
+    <string name="incoming_transfer_prompt">Входящий запрос передачи</string>
+    <string name="incoming_transfer_from">%1$s хочет отправить:\n\"%2$s\" (%3$s)</string>
+    <string name="accept">Принять</string>
+    <string name="decline">Отклонить</string>
+
+    <!-- Transfer Screen -->
+    <string name="transfer_title">Передача файлов</string>
+    <string name="transferring_file">Передача %1$s</string>
+    <string name="transfer_progress">%1$s из %2$s (%3$d%%)</string>
+    <string name="transfer_speed">Скорость: %1$s</string>
+    <string name="eta_remaining">Осталось: %1$s</string>
+    <string name="status_in_progress">Идёт передача…</string>
+    <string name="status_paused">Передача приостановлена</string>
+    <string name="status_completed">Передача успешно завершена!</string>
+    <string name="status_failed">Передача не удалась</string>
+    <string name="status_cancelled">Передача отменена</string>
+    <string name="btn_pause">Пауза</string>
+    <string name="btn_resume">Продолжить</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="btn_done">Готово</string>
+
+    <!-- History Screen -->
+    <string name="history_title">История передач</string>
+    <string name="history_empty">История передач пока пуста.</string>
+    <string name="clear_history">Очистить историю</string>
+    <string name="clear_history_confirm_title">Очистить историю?</string>
+    <string name="clear_history_confirm_msg">Вы действительно хотите удалить все записи о передачах? Это действие нельзя отменить.</string>
+    <string name="search_history">Поиск по передачам…</string>
+    <string name="tab_all">Все</string>
+    <string name="tab_sent">Отправленные</string>
+    <string name="tab_received">Полученные</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки</string>
+    <string name="device_name">Имя устройства</string>
+    <string name="device_name_hint">Введите своё имя устройства</string>
+    <string name="preferred_transfer_method">Предпочтительный способ передачи</string>
+    <string name="method_wifi">Wi-Fi Direct (высокая скорость — до 300 Мбит/с)</string>
+    <string name="method_bluetooth">Bluetooth (энергосберегающий запасной вариант)</string>
+    <string name="appearance">Оформление и тема</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_dark">Тёмная тема</string>
+    <string name="theme_light">Светлая тема</string>
+    <string name="language">Язык</string>
+    <string name="language_system">Язык системы</string>
+    <!-- Language names are intentionally shown in their own language and never translated. -->
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_french">Français</string>
+    <string name="language_russian">Русский</string>
+    <string name="storage_info">Папка для сохранения файлов</string>
+    <string name="storage_path">Внутренняя память &gt; Download &gt; TechyShare</string>
+    <string name="offline_guarantee">100% офлайн и приватно</string>
+    <string name="offline_guarantee_desc">Techy Share полностью работает офлайн: без облачных серверов, интернет-отслеживания и учётных записей.</string>
+    <string name="about_app">О приложении Techy Share</string>
+    <string name="version_info">Версия 1.0.0 (сборка 100)</string>
+    <string name="developer_info">Разработчик: TechVision DZ</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="wifi_direct_desc">Wi-Fi Direct</string>
+    <string name="bluetooth_desc">Bluetooth</string>
+</resources>

@@ -24,6 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,6 +38,7 @@ import com.techvisiondz.techyshare.R
 import com.techvisiondz.techyshare.domain.model.ConnectionStatus
 import com.techvisiondz.techyshare.domain.model.PeerDevice
 import com.techvisiondz.techyshare.presentation.components.NearbyDeviceCard
+import com.techvisiondz.techyshare.presentation.components.PermissionGate
 import com.techvisiondz.techyshare.presentation.components.RadarPulseAnimation
 
 @Composable
@@ -48,8 +54,45 @@ fun DevicesScreen(
     val errorStatus = uiState.connectivityState.status as? ConnectionStatus.Error
     val peers = uiState.connectivityState.discoveredPeers
 
+    // Permission onboarding: the device list (and the automatic first scan)
+    // only appears once the runtime permissions and device states required
+    // for discovery are satisfied. Returning from Settings refreshes the
+    // gate automatically, and the original scan continues right away.
+    PermissionGate(modifier = modifier) {
+        var autoScanRequested by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            if (!autoScanRequested) {
+                autoScanRequested = true
+                onStartScan()
+            }
+        }
+
+        DevicesContent(
+            isScanning = isScanning,
+            errorStatus = errorStatus,
+            peers = peers,
+            uiState = uiState,
+            onStartScan = onStartScan,
+            onSelectPeer = onSelectPeer,
+            onConnectToSelected = onConnectToSelected,
+            onStartTransfer = onStartTransfer
+        )
+    }
+}
+
+@Composable
+private fun DevicesContent(
+    isScanning: Boolean,
+    errorStatus: ConnectionStatus.Error?,
+    peers: List<PeerDevice>,
+    uiState: DevicesUiState,
+    onStartScan: () -> Unit,
+    onSelectPeer: (PeerDevice) -> Unit,
+    onConnectToSelected: () -> Unit,
+    onStartTransfer: () -> Unit
+) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -92,7 +135,8 @@ fun DevicesScreen(
                     )
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(
-                        text = errorStatus.message,
+                        text = errorStatus.messageRes?.let { stringResource(it) }
+                            ?: errorStatus.message,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         fontWeight = FontWeight.SemiBold
