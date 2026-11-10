@@ -6,6 +6,9 @@ sealed interface ConnectionStatus {
     data class Connecting(val deviceName: String) : ConnectionStatus
     data class Connected(
         val peer: PeerDevice,
-        val transport: ConnectionType
+        val transport: ConnectionType,
+        val isGroupOwner: Boolean = false,
+        val groupOwnerAddress: String = ""
     ) : ConnectionStatus
+    data class Error(val message: String) : ConnectionStatus
 }

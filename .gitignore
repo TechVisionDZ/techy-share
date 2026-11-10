@@ -2,7 +2,10 @@
 *.iml
 .gradle/
 /local.properties
-.idea/
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/.name
+.idea/caches/
 .DS_Store
 
 # Build outputs
@@ -13,11 +16,19 @@ app/build/
 .cxx/
 *.apk
 *.aab
+.kotlin/
 
 # Keystores & Secrets
 *.jks
 *.keystore
+keystore.properties
 google-services.json
+.env
+.env.*
+credentials.json
+service-account.json
+id_rsa
+id_ed25519
 
-# Cache
-.gradle
+# Logs & Temp
+*.log

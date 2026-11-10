@@ -57,6 +57,7 @@ fun ConnectionStatusCard(
                     val statusColor = when (status) {
                         is ConnectionStatus.Connected -> MaterialTheme.colorScheme.primary
                         is ConnectionStatus.Connecting, ConnectionStatus.Discovering -> MaterialTheme.colorScheme.tertiary
+                        is ConnectionStatus.Error -> MaterialTheme.colorScheme.error
                         ConnectionStatus.Disconnected -> MaterialTheme.colorScheme.outline
                     }
                     Box(
@@ -101,8 +102,9 @@ fun ConnectionStatusCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             val statusText = when (status) {
-                is ConnectionStatus.Connected -> "Connected to ${status.peer.name} via ${status.transport}"
+                is ConnectionStatus.Connected -> "Connected to ${status.peer.name}" + if (status.isGroupOwner) " (Host)" else ""
                 is ConnectionStatus.Connecting -> "Connecting to ${status.deviceName}..."
+                is ConnectionStatus.Error -> status.message
                 ConnectionStatus.Discovering -> stringResource(R.string.searching_devices)
                 ConnectionStatus.Disconnected -> stringResource(R.string.status_idle)
             }
@@ -110,7 +112,11 @@ fun ConnectionStatusCard(
             Text(
                 text = statusText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (status is ConnectionStatus.Error) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
             )
         }
     }

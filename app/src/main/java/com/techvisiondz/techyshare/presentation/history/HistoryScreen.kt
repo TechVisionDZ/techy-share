@@ -11,47 +11,43 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyshare.R
-import com.techvisiondz.techyshare.domain.model.TransferRecord
+import com.techvisiondz.techyshare.presentation.components.ClearHistoryDialog
 import com.techvisiondz.techyshare.presentation.components.TransferItemCard
 
 @Composable
 fun HistoryScreen(
-    historyRecords: List<TransferRecord>,
-    onClearHistory: () -> Unit,
+    uiState: HistoryUiState,
+    onSelectTab: (Int) -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onShowClearConfirmation: () -> Unit,
+    onHideClearConfirmation: () -> Unit,
+    onConfirmClearHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf(
         stringResource(R.string.tab_all),
         stringResource(R.string.tab_sent),
         stringResource(R.string.tab_received)
     )
-
-    val filteredRecords = when (selectedTabIndex) {
-        1 -> historyRecords.filter { !it.isIncoming }
-        2 -> historyRecords.filter { it.isIncoming }
-        else -> historyRecords
-    }
 
     Column(
         modifier = modifier
@@ -69,8 +65,8 @@ fun HistoryScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
-            if (historyRecords.isNotEmpty()) {
-                IconButton(onClick = onClearHistory) {
+            if (uiState.records.isNotEmpty()) {
+                IconButton(onClick = onShowClearConfirmation) {
                     Icon(
                         imageVector = Icons.Default.DeleteSweep,
                         contentDescription = stringResource(R.string.clear_history),
@@ -82,19 +78,37 @@ fun HistoryScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Search Bar
+        OutlinedTextField(
+            value = uiState.searchQuery,
+            onValueChange = onSearchQueryChange,
+            placeholder = { Text(text = stringResource(R.string.search_history)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp)
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
         // Filter Tabs
-        TabRow(
-            selectedTabIndex = selectedTabIndex,
+        PrimaryTabRow(
+            selectedTabIndex = uiState.selectedTabIndex,
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ) {
             tabs.forEachIndexed { index, title ->
                 Tab(
-                    selected = selectedTabIndex == index,
-                    onClick = { selectedTabIndex = index },
+                    selected = uiState.selectedTabIndex == index,
+                    onClick = { onSelectTab(index) },
                     text = {
                         Text(
                             text = title,
-                            fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (uiState.selectedTabIndex == index) FontWeight.Bold else FontWeight.Normal
                         )
                     }
                 )
@@ -103,8 +117,8 @@ fun HistoryScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Content List
-        if (filteredRecords.isEmpty()) {
+        // Content List or Empty State
+        if (uiState.filteredRecords.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -126,11 +140,18 @@ fun HistoryScreen(
             }
         } else {
             LazyColumn {
-                items(filteredRecords) { record ->
+                items(uiState.filteredRecords, key = { it.id }) { record ->
                     TransferItemCard(record = record)
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
+    }
+
+    if (uiState.showClearConfirmation) {
+        ClearHistoryDialog(
+            onConfirm = onConfirmClearHistory,
+            onDismiss = onHideClearConfirmation
+        )
     }
 }

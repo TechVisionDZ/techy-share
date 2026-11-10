@@ -4,21 +4,39 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.techvisiondz.techyshare.core.theme.TechyShareTheme
-import com.techvisiondz.techyshare.data.connectivity.FakeConnectivityManager
-import com.techvisiondz.techyshare.data.repository.InMemorySettingsRepository
-import com.techvisiondz.techyshare.data.repository.InMemoryTransferHistoryRepository
+import com.techvisiondz.techyshare.data.connectivity.AndroidDualConnectivityManager
+import com.techvisiondz.techyshare.data.repository.SharedPreferencesSettingsRepository
+import com.techvisiondz.techyshare.data.repository.SqliteTransferHistoryRepository
+import com.techvisiondz.techyshare.filetransfer.engine.RealFileTransferEngine
 import com.techvisiondz.techyshare.navigation.AppNavigation
+import com.techvisiondz.techyshare.presentation.devices.DevicesViewModel
+import com.techvisiondz.techyshare.presentation.history.HistoryViewModel
+import com.techvisiondz.techyshare.presentation.home.HomeViewModel
+import com.techvisiondz.techyshare.presentation.receive.ReceiveViewModel
+import com.techvisiondz.techyshare.presentation.send.SendViewModel
+import com.techvisiondz.techyshare.presentation.settings.SettingsViewModel
+import com.techvisiondz.techyshare.presentation.transfer.TransferViewModel
 import com.techvisiondz.techyshare.settings.AppSettings
 import com.techvisiondz.techyshare.settings.ThemeMode
 
 class MainActivity : ComponentActivity() {
 
-    private val connectivityManager by lazy { FakeConnectivityManager() }
-    private val historyRepository by lazy { InMemoryTransferHistoryRepository() }
-    private val settingsRepository by lazy { InMemorySettingsRepository() }
+    private val connectivityManager by lazy { AndroidDualConnectivityManager(applicationContext) }
+    private val historyRepository by lazy { SqliteTransferHistoryRepository(applicationContext) }
+    private val settingsRepository by lazy { SharedPreferencesSettingsRepository(applicationContext) }
+    private val fileTransferEngine by lazy { RealFileTransferEngine(applicationContext, historyRepository, settingsRepository) }
+
+    private val homeViewModel by lazy { HomeViewModel(connectivityManager, historyRepository) }
+    private val sendViewModel by lazy { SendViewModel() }
+    private val devicesViewModel by lazy { DevicesViewModel(connectivityManager) }
+    private val transferViewModel by lazy { TransferViewModel(fileTransferEngine) }
+    private val receiveViewModel by lazy { ReceiveViewModel(connectivityManager, settingsRepository, fileTransferEngine) }
+    private val historyViewModel by lazy { HistoryViewModel(historyRepository) }
+    private val settingsViewModel by lazy { SettingsViewModel(settingsRepository) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,16 +46,26 @@ class MainActivity : ComponentActivity() {
             val isDarkTheme = when (settings.themeMode) {
                 ThemeMode.DARK -> true
                 ThemeMode.LIGHT -> false
-                ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
 
             TechyShareTheme(darkTheme = isDarkTheme) {
                 AppNavigation(
-                    connectivityManager = connectivityManager,
-                    historyRepository = historyRepository,
-                    settingsRepository = settingsRepository
+                    homeViewModel = homeViewModel,
+                    sendViewModel = sendViewModel,
+                    devicesViewModel = devicesViewModel,
+                    transferViewModel = transferViewModel,
+                    receiveViewModel = receiveViewModel,
+                    historyViewModel = historyViewModel,
+                    settingsViewModel = settingsViewModel
                 )
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        connectivityManager.unregisterReceiver()
+        fileTransferEngine.stopServer()
     }
 }

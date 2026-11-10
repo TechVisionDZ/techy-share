@@ -8,6 +8,9 @@
     <string name="nav_receive">استلام</string>
     <string name="nav_history">السجل</string>
     <string name="nav_settings">الإعدادات</string>
+    <string name="nav_devices">الأجهزة</string>
+    <string name="nav_transfer">النقل</string>
+    <string name="back">رجوع</string>
 
     <!-- Home Screen -->
     <string name="home_title">تيكي شير</string>
@@ -24,24 +27,84 @@
     <string name="recent_transfers">النشاط الأخير</string>
     <string name="view_all">عرض الكل</string>
 
-    <!-- Send Screen -->
-    <string name="send_title">إرسال الملفات</string>
-    <string name="select_files">حدد الملفات للمشاركة</string>
-    <string name="searching_devices">جاري البحث عن الأجهزة القريبة...</string>
-    <string name="available_devices">الأجهزة القريبة المتاحة</string>
-    <string name="no_devices_found">لم يتم العثور على أجهزة بعد. تأكد من أن المستلم في شاشة الاستلام.</string>
+    <!-- Send Screen & File Selector -->
+    <string name="send_title">حدد الملفات للإرسال</string>
+    <string name="select_files">استعراض وإضافة الملفات</string>
+    <string name="select_files_desc">اختر الصور والفيديوهات والتطبيقات والمستندات</string>
+    <string name="category_all">جميع الملفات</string>
+    <string name="category_images">الصور</string>
+    <string name="category_videos">الفيديوهات</string>
+    <string name="category_audio">الصوتيات</string>
+    <string name="category_documents">المستندات</string>
+    <string name="category_apks">التطبيقات APK</string>
+    <string name="selected_files_header">الملفات المحددة (%1$d)</string>
+    <string name="total_size">الحجم الإجمالي: %1$s</string>
+    <string name="clear_selection">إلغاء التحديد</string>
+    <string name="remove_file">إزالة الملف</string>
+    <string name="no_files_selected">لم يتم تحديد أي ملفات بعد</string>
+    <string name="no_files_selected_desc">انقر أعلاه لاختيار الملفات من ذاكرة الجهاز لمشاركتها</string>
+    <string name="btn_continue_to_devices">البحث عن الأجهزة القريبة</string>
+
+    <!-- Devices Screen -->
+    <string name="devices_title">الأجهزة القريبة</string>
+    <string name="searching_devices">جاري البحث عن الأجهزة القريبة…</string>
+    <string name="searching_devices_desc">تأكد من تفعيل وضع الاستلام في الجهاز الآخر</string>
+    <string name="available_devices">الأجهزة المتاحة (%1$d)</string>
+    <string name="no_devices_found">لم يتم العثور على أجهزة قريبة</string>
+    <string name="no_devices_found_desc">تأكد من أن هاتف المستلم قريب ومشغّل في شاشة الاستلام.</string>
+    <string name="btn_scan_again">إعادة البحث</string>
+    <string name="btn_connect">اتصال</string>
+    <string name="btn_connecting">جاري الاتصال…</string>
+    <string name="btn_connected">تم الاتصال</string>
+    <string name="connection_failed">فشل الاتصال. انقر لإعادة المحاولة.</string>
+    <string name="start_transfer_btn">بدء نقل الملفات</string>
+
+    <!-- Connectivity Errors & Hardware Messages -->
+    <string name="error_wifi_disabled">خدمة واي فاي معطلة. يرجى تفعيل الواي فاي من إعدادات الجهاز.</string>
+    <string name="error_wifi_unsupported">خدمة واي فاي المباشر غير مدعومة على هذا الجهاز.</string>
+    <string name="error_permission_missing">الأذونات المطلوبة لاكتشاف واي فاي المباشر مفقودة.</string>
+    <string name="error_discovery_failed">فشل البحث عن الأجهزة (%1$s).</string>
+    <string name="error_connection_failed_msg">فشل الاتصال بالجهاز %1$s.</string>
+    <string name="error_connection_lost">انقطع الاتصال بالجهاز %1$s.</string>
+    <string name="permission_grant_btn">منح الأذونات</string>
+    <string name="group_owner_label">مالك المجموعة (المستضيف)</string>
+    <string name="client_device_label">جهاز العميل</string>
 
     <!-- Receive Screen -->
     <string name="receive_title">استلام الملفات</string>
     <string name="device_visible">الجهاز مرئي وجاهز</string>
     <string name="device_visible_desc">يمكن للأجهزة الأخرى اكتشاف جهازك على الشبكة المحلية</string>
-    <string name="waiting_for_sender">في انتظار الاتصال الوارد...</string>
+    <string name="waiting_for_sender">في انتظار الاتصال الوارد…</string>
+    <string name="receiving_mode_off">وضع الاستلام معطّل</string>
+    <string name="receiving_mode_off_desc">قم بتشغيل المفتاح أعلاه لجعل جهازك مرئياً</string>
+    <string name="qr_pin_title">رمز الاستجابة السريعة ورقم PIN</string>
+    <string name="qr_pin_desc">يمكن للمرسل المسح أو إدخال رقم PIN: %1$s</string>
     <string name="incoming_transfer_prompt">طلب نقل وارد</string>
+    <string name="accept">قبول</string>
+    <string name="decline">رفض</string>
+
+    <!-- Transfer Screen -->
+    <string name="transfer_title">نقل الملفات</string>
+    <string name="transferring_file">جاري نقل %1$s</string>
+    <string name="transfer_progress">%1$s من %2$s (%3$d%%)</string>
+    <string name="transfer_speed">السرعة: %1$s</string>
+    <string name="eta_remaining">الوقت المتبقي: %1$s</string>
+    <string name="status_in_progress">جاري النقل…</string>
+    <string name="status_completed">تم النقل بنجاح!</string>
+    <string name="status_failed">فشل النقل</string>
+    <string name="status_cancelled">تم إلغاء النقل</string>
+    <string name="btn_pause">إيقاف مؤقت</string>
+    <string name="btn_resume">استئناف</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="btn_done">تم</string>
 
     <!-- History Screen -->
     <string name="history_title">سجل النقل</string>
     <string name="history_empty">لا يوجد سجل نقل مسجل حتى الآن.</string>
     <string name="clear_history">مسح السجل</string>
+    <string name="clear_history_confirm_title">مسح السجل؟</string>
+    <string name="clear_history_confirm_msg">هل أنت تأكد من أنك تريد مسح جميع سجلات النقل؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="search_history">البحث في عمليات النقل…</string>
     <string name="tab_all">الكل</string>
     <string name="tab_sent">مرسلة</string>
     <string name="tab_received">مستلمة</string>
@@ -49,17 +112,22 @@
     <!-- Settings Screen -->
     <string name="settings_title">الإعدادات</string>
     <string name="device_name">اسم الجهاز</string>
-    <string name="preferred_transfer_method">طريقة النقل المفضلة</string>
-    <string name="method_wifi">واي فاي المباشر (سرعة عالية)</string>
-    <string name="method_bluetooth">البلوتوث (طاقة منخفضة)</string>
-    <string name="appearance">المظهر</string>
+    <string name="device_name_hint">أدخل اسماً مخصصاً للجهاز</string>
+    <string name="preferred_transfer_method">استراتيجية النقل المفضلة</string>
+    <string name="method_wifi">واي فاي المباشر (سرعة فائقة - تصل إلى 300 ميجابت/ث)</string>
+    <string name="method_bluetooth">البلوتوث (وضع الاستعادة عند انخفاض الطاقة)</string>
+    <string name="appearance">المظهر والتصميم</string>
     <string name="theme_system">افتراضي النظام</string>
     <string name="theme_dark">الوضع الداكن</string>
     <string name="theme_light">الوضع الفاتح</string>
     <string name="language">اللغة / Language</string>
     <string name="language_english">English (LTR)</string>
     <string name="language_arabic">العربية (RTL)</string>
+    <string name="storage_info">موقع حفظ الملفات</string>
+    <string name="storage_path">الذاكرة الداخلية > Download > TechyShare</string>
     <string name="offline_guarantee">100% محلي وخاص</string>
     <string name="offline_guarantee_desc">يعمل تيكي شير دون الحاجة إلى خوادم سحابية أو تتبع أو حسابات مستخدمين.</string>
-    <string name="version_info">الإصدار 1.0.0 (تهيئة الهندسة المعمارية للمرحلة 0)</string>
+    <string name="about_app">عن تيكي شير</string>
+    <string name="version_info">الإصدار 1.0.0 (الإصدار 100)</string>
+    <string name="developer_info">تطوير TechVision DZ</string>
 </resources>
