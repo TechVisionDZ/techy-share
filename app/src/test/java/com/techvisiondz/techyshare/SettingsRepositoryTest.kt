@@ -46,4 +46,17 @@ class SettingsRepositoryTest {
         val settings = repository.getSettings().first()
         assertEquals(LanguageOption.ARABIC, settings.language)
     }
+
+    @Test
+    fun notificationsEnabled_defaultsToTrue() = runTest {
+        assertEquals(true, repository.getSettings().first().notificationsEnabled)
+    }
+
+    @Test
+    fun updateNotificationsEnabled_updatesSetting() = runTest {
+        repository.updateNotificationsEnabled(false)
+        assertEquals(false, repository.getSettings().first().notificationsEnabled)
+        repository.updateNotificationsEnabled(true)
+        assertEquals(true, repository.getSettings().first().notificationsEnabled)
+    }
 }

@@ -157,8 +157,98 @@
     <string name="offline_guarantee">100% محلي وخاص</string>
     <string name="offline_guarantee_desc">يعمل تيكي شير دون الحاجة إلى خوادم سحابية أو تتبع أو حسابات مستخدمين.</string>
     <string name="about_app">عن تيكي شير</string>
-    <string name="version_info">الإصدار 1.0.0 (الإصدار 100)</string>
-    <string name="developer_info">تطوير TechVision DZ</string>
+    <string name="developer_info">تطوير Tech Vision DZ</string>
+
+    <!-- Settings: sections & sub-page navigation -->
+    <string name="topbar_toggle_theme">تبديل المظهر</string>
+    <string name="settings_section_general">عام</string>
+    <string name="settings_section_transfer">نقل الملفات</string>
+    <string name="settings_section_preferences">التفضيلات</string>
+    <string name="settings_notifications_title">الإشعارات</string>
+    <string name="settings_notifications_desc">تنبيهات حالة نقل الملفات</string>
+    <string name="settings_permissions_title">الأذونات</string>
+    <string name="settings_permissions_desc">استعراض الأذونات وإدارتها</string>
+    <string name="settings_privacy_title">الخصوصية والأمان</string>
+    <string name="settings_privacy_desc">سياسة الخصوصية ومعالجة البيانات</string>
+    <string name="settings_about_title">حول التطبيق</string>
+    <string name="settings_about_desc">الإصدار والمطور والتواصل</string>
+    <string name="about_build_word">إصدار</string>
+
+    <!-- Notifications Settings -->
+    <string name="notif_channel_name">حالة النقل</string>
+    <string name="notif_channel_description">إشعارات حول نقل الملفات المحلي (اكتمل أو فشل أو أُلغي)</string>
+    <string name="notif_direction_incoming">نقل وارد</string>
+    <string name="notif_direction_outgoing">نقل صادر</string>
+    <string name="notif_transfer_completed">اكتمل نقل الملف</string>
+    <string name="notif_transfer_cancelled">أُلغي نقل الملف</string>
+    <string name="notif_transfer_failed">فشل نقل الملف</string>
+    <string name="notif_enable_title">تمكين الإشعارات</string>
+    <string name="notif_enable_desc">عرض إشعار عند اكتمال النقل أو فشله أو إلغائه</string>
+    <string name="notif_status_header">الحالة الحالية</string>
+    <string name="notif_status_granted">الإشعارات مسموح بها</string>
+    <string name="notif_status_needs_permission">لم يتم منح إذن الإشعارات بعد</string>
+    <string name="notif_status_permanently_denied">إذن الإشعارات مرفوض نهائيًا. فعّله من إعدادات أندرويد.</string>
+    <string name="notif_status_blocked">الإشعارات مطفأة في إعدادات أندرويد لهذا التطبيق</string>
+    <string name="notif_status_not_required">الإشعارات مسموح بها على هذا الإصدار من أندرويد</string>
+    <string name="notif_behavior_explanation">يعرض Techy Share إشعارات فقط عمّا يتعلق بالنقل المحلي على هذا الجهاز، ولا يرسل إشعارات فورية ولا يستخدم أي خدمات إنترنت. يعمل المفتاح داخل التطبيق مع إذن إشعارات أندرويد معًا: يجب تفعيل كليهما لظهور الإشعارات.</string>
+    <string name="notif_request_permission_btn">السماح بالإشعارات</string>
+    <string name="notif_open_system_settings_btn">فتح إعدادات إشعارات أندرويد</string>
+    <string name="notif_what_you_get">ستصلك إشعارات عند اكتمال نقل الملف أو فشله أو إلغائه فقط — لا إعلانات ولا تنبيهات بعيدة.</string>
+
+    <!-- Permissions Settings -->
+    <string name="permissions_page_intro">تُعرض كل إذن حسب إصدار أندرويد لديك. الإذن المُعلَّم بـ \"غير مطلوب\" لا حاجة له على هذا الجهاز ولن يُطلب أبدًا.</string>
+    <string name="permissions_page_note">لا يطلب Techy Share الأذونات إلا للمشاركة القريبة المحلية. تُدار شبكة Wi-Fi Direct والبلوتوث بشكل مستقل: نقص أذونات البلوتوث لا يعيق نقل الملفات عبر Wi-Fi.</string>
+    <string name="perm_nearby_wifi_title">أجهزة Wi-Fi القريبة</string>
+    <string name="perm_nearby_wifi_explanation">يتيح اكتشاف الأجهزة القريبة والاتصال بها عبر Wi-Fi Direct لإجراء عمليات نقل محلية سريعة. لا تتم قراءة موقعك أو تخزينه أبدًا.</string>
+    <string name="perm_location_title">الموقع الجغرافي</string>
+    <string name="perm_location_explanation">مطلوب في هذا الإصدار من أندرويد لاكتشاف الأجهزة القريبة عبر Wi-Fi Direct. يُستخدم للاكتشاف فقط ولا يُستخدم أبدًا لتتبع موقعك.</string>
+    <string name="perm_bluetooth_title">البلوتوث</string>
+    <string name="perm_bluetooth_explanation">يُستخدم كقناة بديلة منخفضة الاستهلاك لاكتشاف الأجهزة القريبة والاتصال بها عند عدم توفر Wi-Fi Direct.</string>
+    <string name="perm_notifications_title">الإشعارات</string>
+    <string name="perm_notifications_explanation">يعرض إشعارات محلية عن نتيجة عمليات النقل (اكتمل، فشل أو أُلغي).</string>
+    <string name="perm_status_granted">ممنوح</string>
+    <string name="perm_status_not_granted">غير ممنوح</string>
+    <string name="perm_status_permanently_denied">مرفوض نهائيًا</string>
+    <string name="perm_status_not_required">غير مطلوب</string>
+    <string name="perm_action_request">طلب الإذن</string>
+    <string name="perm_action_open_settings">فتح إعدادات التطبيق</string>
+    <string name="perm_action_manage_notifications">إدارة الإشعارات</string>
+
+    <!-- Privacy Policy -->
+    <string name="privacy_overview_title">نظرة عامة</string>
+    <string name="privacy_overview_body">Techy Share تطبيق محلي لمشاركة الملفات دون اتصال بالإنترنت. لا يحتاج حسابات مستخدمين، ولا يعتمد على خادم خلفي، ولا يستخدم مزامنة سحابية (بما في ذلك Supabase أو Firebase)، ولا يجمع بيانات تحليلات أو إعلانات. كل الاتصالات تتم مباشرة بين جهازك والجهاز القريب الذي تشارك معه، عبر اتصال Wi-Fi Direct أو البلوتوث الخاص بك.</string>
+    <string name="privacy_data_handled_title">البيانات التي يتعامل معها التطبيق</string>
+    <string name="privacy_data_handled_files">الملفات التي تختار إرسالها أو استقبالها، وتُعالج فقط لإجراء النقل.</string>
+    <string name="privacy_data_handled_device_name">اسم جهازك، الذي يُشارك مع الأجهزة القريبة لعرضه لديها.</string>
+    <string name="privacy_data_handled_connection_data">بيانات اتصال تقنية (عنوان الجهاز ونوع القناة) تُستخدم لإنشاء الاتصال المحلي والحفاظ عليه.</string>
+    <string name="privacy_data_handled_history">أسماء عمليات النقل وأحجامها ونتائجها، محفوظة محليًا في قائمة سجل النقل.</string>
+    <string name="privacy_data_handled_settings">إعداداتك داخل التطبيق (اللغة والمظهر واسم الجهاز وتفضيل الإشعارات)، وتُخزَّن على الجهاز فقط.</string>
+    <string name="privacy_storage_title">التخزين المحلي وسجل النقل</string>
+    <string name="privacy_storage_body">تُخزَّن الإعدادات وسجل النقل على جهازك فقط (في مخزن التطبيق الخاص). تُحفظ الملفات المستلمة في مجلد التنزيلات ضمن مجلد \"TechyShare\". لا يُرفع أي شيء ولا يُنسخ أو يُزامن مع أي خادم.</string>
+    <string name="privacy_connectivity_title">استخدام Wi-Fi Direct والبلوتوث</string>
+    <string name="privacy_connectivity_body">لا يطلب التطبيق أذونات الأجهزة القريبة إلا لاكتشاف الأجهزة الموجودة بالقرب منك فعليًا والاتصال بها. Wi-Fi Direct والبلوتوث قناتان منفصلتان: البلوتوث قناة بديلة فقط عند عدم توفر Wi-Fi Direct. لا يبحث التطبيق عن أي جهاز عبر الإنترنت ولا يتصل به.</string>
+    <string name="privacy_security_title">أمان نقل الملفات</string>
+    <string name="privacy_security_body">يُتحقق من كل ملف منقول بمجموع تحقق SHA-256 لاكتشاف تلف البيانات والتأكد من اكتمال النقل سليمًا. تجري عمليات النقل عبر اتصال محلي مباشر بين الجهازين المتصلين ولا يُرسل أي محتوى عبر الإنترنت. لا يُشفّر التطبيق محتوى النقل أثناء النقل؛ ويقتصر الاتصال على الوصلة المحلية بين جهازيك. وتؤكد خطوة الاقتران (رمز QR أو رمز PIN) أنك تريد الاتصال بالجهاز القريب المحدد.</string>
+    <string name="privacy_permissions_title">شرح الأذونات</string>
+    <string name="privacy_permissions_body">تُستخدم أذونات أجهزة Wi-Fi القريبة (أو الموقع في الإصدارات الأقدم) لاكتشاف الأجهزة. وتتيح أذونات البلوتوث القناة البديلة. أما إذن الإشعارات فيتيح إشعارات محلية عن حالة النقل. ويُطلب كل إذن فقط عندما يتطلب إصدار أندرويد لديك ذلك، ويمكنك استعراض الأذونات أو إلغائها في أي وقت من إعدادات أندرويد.</string>
+    <string name="privacy_sharing_title">مشاركة البيانات</string>
+    <string name="privacy_sharing_body">لا تُشارك أي بيانات مع أي طرف ثالث ولا تُباع له ولا تُرسل إليه. لا يتواصل التطبيق إلا مع شيء واحد: الجهاز القريب الذي تشارك معه فعليًا.</string>
+    <string name="privacy_retention_title">الاحتفاظ بالبيانات وحذفها</string>
+    <string name="privacy_retention_body">تبقى الإعدادات والسجل على جهازك حتى تحذفها. يمكنك مسح سجل النقل بالكامل من شاشة السجل، وتغيير الإعدادات في أي وقت، وحذف الملفات المستلمة من مجلد التنزيلات. وإزالة تثبيت التطبيق تزيل بياناته المخزنة.</string>
+    <string name="privacy_rights_title">حقوق الخصوصية الخاصة بك</string>
+    <string name="privacy_rights_body">بما أن Techy Share لا يعالج أي بيانات شخصية على أي خادم، فالتحكم الكامل بين يديك: راجع الأذونات، وامسح السجل، وفعّل أو أطفئ الإشعارات أو أوقف المشاركة في أي وقت — من التطبيق أو من إعدادات أندرويد.</string>
+    <string name="privacy_contact_title">التواصل</string>
+    <string name="privacy_contact_body">إذا كانت لديك أسئلة حول هذه السياسة أو حول كيفية تعامل Techy Share مع البيانات، تواصل معنا عبر:</string>
+    <string name="privacy_contact_email_value">contact@techvisiondz.com</string>
+    <string name="privacy_footer_note">تصف هذه السياسة سلوك Techy Share الفعلي في هذا الإصدار. تتم كل المعالجة محليًا على جهازك.</string>
+
+    <!-- About -->
+    <string name="about_tagline">شارِك بلا حدود</string>
+    <string name="about_description">Techy Share تطبيق سريع لمشاركة الملفات بين الأجهزة دون اتصال بالإنترنت. أرسل واستقبل الصور والفيديو والمستندات والتطبيقات عبر Wi-Fi Direct والبلوتوث — دون حسابات ودون سحابة ودون إنترنت.</string>
+    <string name="about_developer_title">المطور</string>
+    <string name="about_contact_title">التواصل</string>
+    <string name="about_contact_action">إرسال بريد إلكتروني</string>
+    <string name="about_copyright">© Tech Vision DZ — جميع الحقوق محفوظة</string>
 
     <!-- Accessibility content descriptions -->
     <string name="wifi_direct_desc">واي فاي المباشر</string>

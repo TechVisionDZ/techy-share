@@ -37,6 +37,11 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
         _settings.value = loadSettings()
     }
 
+    override suspend fun updateNotificationsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply()
+        _settings.value = loadSettings()
+    }
+
     private fun loadSettings(): AppSettings {
         val deviceName = prefs.getString(KEY_DEVICE_NAME, "TechyShare_Device") ?: "TechyShare_Device"
         val themeStr = prefs.getString(KEY_THEME_MODE, ThemeMode.DARK.name) ?: ThemeMode.DARK.name
@@ -53,7 +58,8 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
             themeMode = themeMode,
             preferredTransport = transport,
             language = language,
-            storageLocation = "Download/TechyShare"
+            storageLocation = "Download/TechyShare",
+            notificationsEnabled = prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true)
         )
     }
 
@@ -63,5 +69,6 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_PREFERRED_TRANSPORT = "preferred_transport"
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
     }
 }

@@ -138,7 +138,13 @@ class TranslationCompletenessTest {
     fun `language selector names are never translated`() {
         // These keys must be identical in every language: they are the native
         // names shown in the language picker.
-        val neverTranslated = setOf("language_english", "language_arabic", "language_french", "language_russian")
+        val neverTranslated = setOf(
+            "language_english",
+            "language_arabic",
+            "language_french",
+            "language_russian",
+            "privacy_contact_email_value"
+        )
         val expected = parseStringsFile("values")
         supportedLocales.drop(1).forEach { locale ->
             val translated = parseStringsFile(locale)
@@ -173,6 +179,79 @@ class TranslationCompletenessTest {
             val parsed = parseStringsFile(locale)
             val missing = requiredKeys - parsed.values.keys
             assertTrue("$locale is missing permission strings: $missing", missing.isEmpty())
+        }
+    }
+
+    @Test
+    fun `phase 16 settings sub-page keys are localized`() {
+        val requiredKeys = setOf(
+            // Settings hub
+            "topbar_toggle_theme",
+            "settings_section_general",
+            "settings_section_transfer",
+            "settings_section_preferences",
+            "settings_notifications_title",
+            "settings_notifications_desc",
+            "settings_permissions_title",
+            "settings_permissions_desc",
+            "settings_privacy_title",
+            "settings_privacy_desc",
+            "settings_about_title",
+            "settings_about_desc",
+            "about_build_word",
+            // Notifications page
+            "notif_channel_name",
+            "notif_channel_description",
+            "notif_enable_title",
+            "notif_status_header",
+            "notif_status_granted",
+            "notif_status_needs_permission",
+            "notif_status_permanently_denied",
+            "notif_status_blocked",
+            "notif_status_not_required",
+            "notif_behavior_explanation",
+            "notif_request_permission_btn",
+            "notif_open_system_settings_btn",
+            // Permissions page
+            "perm_nearby_wifi_title",
+            "perm_nearby_wifi_explanation",
+            "perm_location_title",
+            "perm_location_explanation",
+            "perm_bluetooth_title",
+            "perm_bluetooth_explanation",
+            "perm_notifications_title",
+            "perm_notifications_explanation",
+            "perm_status_granted",
+            "perm_status_not_granted",
+            "perm_status_permanently_denied",
+            "perm_status_not_required",
+            "perm_action_request",
+            "perm_action_open_settings",
+            "perm_action_manage_notifications",
+            // Privacy policy
+            "privacy_overview_title",
+            "privacy_data_handled_title",
+            "privacy_storage_title",
+            "privacy_connectivity_title",
+            "privacy_security_title",
+            "privacy_permissions_title",
+            "privacy_sharing_title",
+            "privacy_retention_title",
+            "privacy_rights_title",
+            "privacy_contact_title",
+            "privacy_contact_email_value",
+            // About page
+            "about_tagline",
+            "about_description",
+            "about_developer_title",
+            "about_contact_title",
+            "about_copyright",
+            "developer_info"
+        )
+        supportedLocales.forEach { locale ->
+            val parsed = parseStringsFile(locale)
+            val missing = requiredKeys - parsed.values.keys
+            assertTrue("$locale is missing Phase 16 settings strings: $missing", missing.isEmpty())
         }
     }
 }

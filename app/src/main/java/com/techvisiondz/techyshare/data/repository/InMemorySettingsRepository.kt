@@ -31,4 +31,8 @@ class InMemorySettingsRepository : SettingsRepository {
     override suspend fun updateLanguage(language: LanguageOption) {
         _settings.update { it.copy(language = language) }
     }
+
+    override suspend fun updateNotificationsEnabled(enabled: Boolean) {
+        _settings.update { it.copy(notificationsEnabled = enabled) }
+    }
 }

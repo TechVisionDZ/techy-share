@@ -157,8 +157,98 @@
     <string name="offline_guarantee">Totalement hors ligne et privé</string>
     <string name="offline_guarantee_desc">Techy Share fonctionne entièrement hors ligne, sans serveur cloud, sans suivi Internet et sans compte utilisateur.</string>
     <string name="about_app">À propos de Techy Share</string>
-    <string name="version_info">Version 1.0.0 (build 100)</string>
-    <string name="developer_info">Développé par TechVision DZ</string>
+    <string name="developer_info">Développé par Tech Vision DZ</string>
+
+    <!-- Settings: sections & sub-page navigation -->
+    <string name="topbar_toggle_theme">Changer de thème</string>
+    <string name="settings_section_general">Général</string>
+    <string name="settings_section_transfer">Transfert</string>
+    <string name="settings_section_preferences">Préférences</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_desc">Alertes d\\\'état des transferts</string>
+    <string name="settings_permissions_title">Autorisations</string>
+    <string name="settings_permissions_desc">Consulter et gérer les accès</string>
+    <string name="settings_privacy_title">Confidentialité &amp; sécurité</string>
+    <string name="settings_privacy_desc">Politique de confidentialité et traitement des données</string>
+    <string name="settings_about_title">À propos</string>
+    <string name="settings_about_desc">Version, développeur et contact</string>
+    <string name="about_build_word">version</string>
+
+    <!-- Notifications Settings -->
+    <string name="notif_channel_name">État des transferts</string>
+    <string name="notif_channel_description">Notifications sur les transferts de fichiers locaux (terminé, échoué ou annulé)</string>
+    <string name="notif_direction_incoming">Transfert entrant</string>
+    <string name="notif_direction_outgoing">Transfert sortant</string>
+    <string name="notif_transfer_completed">Transfert terminé</string>
+    <string name="notif_transfer_cancelled">Transfert annulé</string>
+    <string name="notif_transfer_failed">Échec du transfert</string>
+    <string name="notif_enable_title">Activer les notifications</string>
+    <string name="notif_enable_desc">Afficher une notification lorsqu\\\'un transfert se termine, échoue ou est annulé</string>
+    <string name="notif_status_header">État actuel</string>
+    <string name="notif_status_granted">Les notifications sont autorisées</string>
+    <string name="notif_status_needs_permission">L\\\'autorisation de notification n\\\'a pas encore été accordée</string>
+    <string name="notif_status_permanently_denied">L\\\'autorisation de notification est refusée définitivement. Activez-la dans les paramètres Android.</string>
+    <string name="notif_status_blocked">Les notifications sont désactivées dans les paramètres Android pour cette application</string>
+    <string name="notif_status_not_required">Les notifications sont autorisées sur cette version d\\\'Android</string>
+    <string name="notif_behavior_explanation">Techy Share affiche uniquement des notifications sur les transferts locaux de cet appareil. Il n\\\'envoie aucune notification push et n\\\'utilise aucun service internet. L\\\'interrupteur de l\\\'application fonctionne avec l\\\'autorisation de notification Android : les deux doivent être activés pour que les notifications apparaissent.</string>
+    <string name="notif_request_permission_btn">Autoriser les notifications</string>
+    <string name="notif_open_system_settings_btn">Ouvrir les paramètres de notification Android</string>
+    <string name="notif_what_you_get">Vous serez notifié lorsqu\\\'un transfert est terminé, échoue ou est annulé — rien d\\\'autre, ni publicité ni alerte à distance.</string>
+
+    <!-- Permissions Settings -->
+    <string name="permissions_page_intro">Chaque autorisation est affichée selon votre version d\\\'Android. Une autorisation marquée « Non requise » n\\\'est pas nécessaire sur cet appareil et n\\\'est jamais demandée.</string>
+    <string name="permissions_page_note">Techy Share ne demande des autorisations que pour le partage local de proximité. Wi-Fi Direct et Bluetooth sont gérés indépendamment : des autorisations Bluetooth manquantes n\\\'empêchent jamais les transferts Wi-Fi.</string>
+    <string name="perm_nearby_wifi_title">Appareils Wi-Fi à proximité</string>
+    <string name="perm_nearby_wifi_explanation">Permet de détecter les appareils à proximité et de s\\\'y connecter via Wi-Fi Direct pour des transferts locaux rapides. Votre position n\\\'est jamais lue ni enregistrée.</string>
+    <string name="perm_location_title">Localisation</string>
+    <string name="perm_location_explanation">Requise sur cette version d\\\'Android pour détecter les appareils à proximité via Wi-Fi Direct. Elle sert uniquement à la détection, jamais à suivre votre position.</string>
+    <string name="perm_bluetooth_title">Bluetooth</string>
+    <string name="perm_bluetooth_explanation">Sert de transport de secours à faible consommation pour détecter les appareils à proximité et s\\\'y connecter lorsque le Wi-Fi Direct est indisponible.</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_explanation">Affiche des notifications locales sur le résultat de vos transferts (terminé, échoué ou annulé).</string>
+    <string name="perm_status_granted">Accordée</string>
+    <string name="perm_status_not_granted">Non accordée</string>
+    <string name="perm_status_permanently_denied">Refusée définitivement</string>
+    <string name="perm_status_not_required">Non requise</string>
+    <string name="perm_action_request">Demander l\\\'autorisation</string>
+    <string name="perm_action_open_settings">Ouvrir les paramètres de l\\\'application</string>
+    <string name="perm_action_manage_notifications">Gérer les notifications</string>
+
+    <!-- Privacy Policy -->
+    <string name="privacy_overview_title">Aperçu</string>
+    <string name="privacy_overview_body">Techy Share est une application locale de partage de fichiers, hors ligne. Elle ne nécessite aucun compte utilisateur, aucun serveur backend, aucune synchronisation cloud (y compris Supabase ou Firebase), et ne collecte aucune donnée d\\\'analyse ou publicitaire. Toutes les communications se font directement entre votre appareil et l\\\'appareil à proximité avec lequel vous partagez, via votre propre connexion Wi-Fi Direct ou Bluetooth.</string>
+    <string name="privacy_data_handled_title">Informations traitées par l\\\'application</string>
+    <string name="privacy_data_handled_files">Les fichiers que vous choisissez d\\\'envoyer ou de recevoir, traités uniquement pour effectuer le transfert.</string>
+    <string name="privacy_data_handled_device_name">Le nom de votre appareil, partagé avec les appareils à proximité pour l\\\'afficher chez eux.</string>
+    <string name="privacy_data_handled_connection_data">Des données de connexion techniques (adresse de l\\\'appareil, type de transport) servant à établir et maintenir la connexion locale.</string>
+    <string name="privacy_data_handled_history">Les noms, tailles et résultats de vos transferts, conservés localement dans un historique.</string>
+    <string name="privacy_data_handled_settings">Vos réglages (langue, thème, nom d\\\'appareil, préférence de notification), stockés uniquement sur l\\\'appareil.</string>
+    <string name="privacy_storage_title">Stockage local et historique des transferts</string>
+    <string name="privacy_storage_body">Les réglages et l\\\'historique sont stockés uniquement sur votre appareil (dans le stockage privé de l\\\'application). Les fichiers reçus sont enregistrés dans votre dossier Téléchargements, sous « TechyShare ». Rien n\\\'est téléversé, copié ni synchronisé vers un serveur.</string>
+    <string name="privacy_connectivity_title">Utilisation du Wi-Fi Direct et du Bluetooth</string>
+    <string name="privacy_connectivity_body">L\\\'application ne demande les autorisations d\\\'appareils à proximité que pour détecter les appareils physiquement proches de vous et s\\\'y connecter. Wi-Fi Direct et Bluetooth sont des transports distincts : le Bluetooth n\\\'est qu\\\'un secours lorsque le Wi-Fi Direct est indisponible. L\\\'application ne recherche ni ne communique avec aucun appareil via internet.</string>
+    <string name="privacy_security_title">Sécurité des transferts de fichiers</string>
+    <string name="privacy_security_body">Chaque fichier transféré est vérifié par une somme de contrôle SHA-256 afin de détecter toute corruption et de confirmer que le transfert s\\\'est achevé intact. Les transferts passent par une connexion locale directe entre les appareils appairés et aucun contenu de fichier n\\\'est envoyé via internet. Les données transférées ne sont pas chiffrées par l\\\'application pendant le transfert ; la connexion est limitée au lien local entre vos appareils. Une étape d\\\'appairage (code QR ou code PIN) confirme que vous avez l\\\'intention de vous connecter à l\\\'appareil à proximité en question.</string>
+    <string name="privacy_permissions_title">Explication des autorisations</string>
+    <string name="privacy_permissions_body">Les appareils Wi-Fi à proximité (ou la localisation sur les versions plus anciennes) servent à la détection des appareils. Les autorisations Bluetooth activent le transport de secours. L\\\'autorisation de notification permet des notifications locales sur l\\\'état des transferts. Chaque autorisation n\\\'est demandée que si votre version d\\\'Android l\\\'exige, et vous pouvez les consulter ou les révoquer à tout moment dans les paramètres Android.</string>
+    <string name="privacy_sharing_title">Partage des données</string>
+    <string name="privacy_sharing_body">Aucune donnée n\\\'est partagée, vendue ni transmise à un tiers. L\\\'application ne communique qu\\\'avec un seul élément : l\\\'appareil à proximité avec lequel vous partagez activement.</string>
+    <string name="privacy_retention_title">Conservation et suppression des données</string>
+    <string name="privacy_retention_body">Les réglages et l\\\'historique restent sur l\\\'appareil jusqu\\\'à leur suppression. Vous pouvez effacer tout l\\\'historique depuis l\\\'écran Historique, modifier les réglages à tout moment et supprimer les fichiers reçus du dossier Téléchargements. La désinstallation de l\\\'application supprime ses données stockées.</string>
+    <string name="privacy_rights_title">Vos droits en matière de confidentialité</string>
+    <string name="privacy_rights_body">Comme Techy Share ne traite aucune donnée personnelle sur un serveur, vous gardez le contrôle total : consultez les autorisations, effacez l\\\'historique, désactivez les notifications ou arrêtez le partage à tout moment — depuis l\\\'application ou les paramètres Android.</string>
+    <string name="privacy_contact_title">Contact</string>
+    <string name="privacy_contact_body">Pour toute question sur cette politique ou sur la façon dont Techy Share traite les données, contactez-nous à :</string>
+    <string name="privacy_contact_email_value">contact@techvisiondz.com</string>
+    <string name="privacy_footer_note">Cette politique décrit le comportement réel de Techy Share dans cette version. Tout traitement se fait localement sur votre appareil.</string>
+
+    <!-- About -->
+    <string name="about_tagline">Partagez sans limites</string>
+    <string name="about_description">Techy Share est une application rapide de partage de fichiers entre appareils, hors ligne. Envoyez et recevez photos, vidéos, documents et applications via Wi-Fi Direct et Bluetooth — sans compte, sans cloud et sans internet.</string>
+    <string name="about_developer_title">Développeur</string>
+    <string name="about_contact_title">Contact</string>
+    <string name="about_contact_action">Envoyer un e-mail</string>
+    <string name="about_copyright">© Tech Vision DZ — Tous droits réservés</string>
 
     <!-- Accessibility content descriptions -->
     <string name="wifi_direct_desc">Wi-Fi Direct</string>

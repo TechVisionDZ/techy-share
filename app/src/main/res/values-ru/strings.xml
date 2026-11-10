@@ -157,8 +157,98 @@
     <string name="offline_guarantee">100% офлайн и приватно</string>
     <string name="offline_guarantee_desc">Techy Share полностью работает офлайн: без облачных серверов, интернет-отслеживания и учётных записей.</string>
     <string name="about_app">О приложении Techy Share</string>
-    <string name="version_info">Версия 1.0.0 (сборка 100)</string>
-    <string name="developer_info">Разработчик: TechVision DZ</string>
+    <string name="developer_info">Разработчик: Tech Vision DZ</string>
+
+    <!-- Settings: sections & sub-page navigation -->
+    <string name="topbar_toggle_theme">Переключить тему</string>
+    <string name="settings_section_general">Общие</string>
+    <string name="settings_section_transfer">Передача</string>
+    <string name="settings_section_preferences">Настройки</string>
+    <string name="settings_notifications_title">Уведомления</string>
+    <string name="settings_notifications_desc">Оповещения о статусе передачи</string>
+    <string name="settings_permissions_title">Разрешения</string>
+    <string name="settings_permissions_desc">Просмотр и управление доступом</string>
+    <string name="settings_privacy_title">Конфиденциальность и безопасность</string>
+    <string name="settings_privacy_desc">Политика конфиденциальности и обработка данных</string>
+    <string name="settings_about_title">О приложении</string>
+    <string name="settings_about_desc">Версия, разработчик и контакты</string>
+    <string name="about_build_word">сборка</string>
+
+    <!-- Notifications Settings -->
+    <string name="notif_channel_name">Статус передачи</string>
+    <string name="notif_channel_description">Уведомления о локальной передаче файлов (завершена, не удалась или отменена)</string>
+    <string name="notif_direction_incoming">Входящая передача</string>
+    <string name="notif_direction_outgoing">Исходящая передача</string>
+    <string name="notif_transfer_completed">Передача завершена</string>
+    <string name="notif_transfer_cancelled">Передача отменена</string>
+    <string name="notif_transfer_failed">Ошибка передачи</string>
+    <string name="notif_enable_title">Включить уведомления</string>
+    <string name="notif_enable_desc">Показывать уведомление, когда передача завершается, завершается ошибкой или отменяется</string>
+    <string name="notif_status_header">Текущий статус</string>
+    <string name="notif_status_granted">Уведомления разрешены</string>
+    <string name="notif_status_needs_permission">Разрешение на уведомления ещё не выдано</string>
+    <string name="notif_status_permanently_denied">Разрешение на уведомления отозвано навсегда. Включите его в настройках Android.</string>
+    <string name="notif_status_blocked">Уведомления отключены в настройках Android для этого приложения</string>
+    <string name="notif_status_not_required">На этой версии Android уведомления разрешены</string>
+    <string name="notif_behavior_explanation">Techy Share показывает уведомления только о локальных передачах на этом устройстве и не отправляет push-уведомления и не использует интернет-сервисы. Внутренний переключатель работает вместе с системным разрешением на уведомления: для появления уведомлений должны быть активны оба.</string>
+    <string name="notif_request_permission_btn">Разрешить уведомления</string>
+    <string name="notif_open_system_settings_btn">Открыть настройки уведомлений Android</string>
+    <string name="notif_what_you_get">Вы получите уведомление, когда передача файла завершится, завершится ошибкой или будет отменена — ничего больше: ни рекламы, ни удалённых оповещений.</string>
+
+    <!-- Permissions Settings -->
+    <string name="permissions_page_intro">Каждое разрешение показано для вашей версии Android. Разрешение с пометкой «Не требуется» не нужно на этом устройстве и никогда не запрашивается.</string>
+    <string name="permissions_page_note">Techy Share запрашивает разрешения только для локального обмена по близости. Wi-Fi Direct и Bluetooth управляются независимо: нехватка разрешений Bluetooth никогда не блокирует передачу по Wi-Fi.</string>
+    <string name="perm_nearby_wifi_title">Устройства Wi-Fi рядом</string>
+    <string name="perm_nearby_wifi_explanation">Позволяет находить находящиеся рядом устройства и подключаться к ним через Wi-Fi Direct для быстрых локальных передач. Ваше местоположение не считывается и не сохраняется.</string>
+    <string name="perm_location_title">Местоположение</string>
+    <string name="perm_location_explanation">Требуется на этой версии Android для обнаружения ближайших устройств через Wi-Fi Direct. Используется только для обнаружения и никогда — для слежения за вами.</string>
+    <string name="perm_bluetooth_title">Bluetooth</string>
+    <string name="perm_bluetooth_explanation">Используется как энергосберегающий резервный канал для обнаружения ближайших устройств и подключения к ним, когда Wi-Fi Direct недоступен.</string>
+    <string name="perm_notifications_title">Уведомления</string>
+    <string name="perm_notifications_explanation">Показывает локальные уведомления о результате передач (завершена, не удалась или отменена).</string>
+    <string name="perm_status_granted">Предоставлено</string>
+    <string name="perm_status_not_granted">Не предоставлено</string>
+    <string name="perm_status_permanently_denied">Отозвано навсегда</string>
+    <string name="perm_status_not_required">Не требуется</string>
+    <string name="perm_action_request">Запросить разрешение</string>
+    <string name="perm_action_open_settings">Открыть настройки приложения</string>
+    <string name="perm_action_manage_notifications">Управлять уведомлениями</string>
+
+    <!-- Privacy Policy -->
+    <string name="privacy_overview_title">Обзор</string>
+    <string name="privacy_overview_body">Techy Share — локальное офлайн-приложение для обмена файлами. Оно не требует учётных записей, не использует внутренний сервер и облачную синхронизацию (включая Supabase и Firebase) и не собирает аналитические или рекламные данные. Вся связь происходит напрямую между вашим устройством и находящимся рядом устройством, с которым вы обмениваетесь файлами, через ваше собственное соединение Wi-Fi Direct или Bluetooth.</string>
+    <string name="privacy_data_handled_title">Данные, обрабатываемые приложением</string>
+    <string name="privacy_data_handled_files">Файлы, которые вы выбираете для отправки или получения; они обрабатываются только для выполнения передачи.</string>
+    <string name="privacy_data_handled_device_name">Имя вашего устройства, передаваемое ближайшим устройствам для отображения.</string>
+    <string name="privacy_data_handled_connection_data">Технические данные подключения (адрес устройства, тип канала), используемые для установления и поддержания локального соединения.</string>
+    <string name="privacy_data_handled_history">Названия, размеры и результаты ваших передач, хранящиеся локально в истории передач.</string>
+    <string name="privacy_data_handled_settings">Ваши настройки приложения (язык, тема, имя устройства, настройка уведомлений), хранящиеся только на устройстве.</string>
+    <string name="privacy_storage_title">Локальное хранилище и история передач</string>
+    <string name="privacy_storage_body">Настройки и история хранятся только на вашем устройстве (в закрытом хранилище приложения). Полученные файлы сохраняются в папку загрузок, в подпапку «TechyShare». Ничего не выгружается, не копируется и не синхронизируется ни на какой сервер.</string>
+    <string name="privacy_connectivity_title">Использование Wi-Fi Direct и Bluetooth</string>
+    <string name="privacy_connectivity_body">Приложение запрашивает разрешения на устройства по близости исключительно для обнаружения устройств, физически находящихся рядом с вами, и подключения к ним. Wi-Fi Direct и Bluetooth — отдельные каналы: Bluetooth является лишь резервом, когда Wi-Fi Direct недоступен. Приложение не ищет устройства и не связывается ни с чем через интернет.</string>
+    <string name="privacy_security_title">Безопасность передачи файлов</string>
+    <string name="privacy_security_body">Каждый переданный файл проверяется контрольной суммой SHA-256 для обнаружения повреждений и подтверждения целостности передачи. Передачи идут по прямому локальному соединению между сопряжёнными устройствами, и содержимое файлов не отправляется через интернет. Передаваемые данные не шифруются приложением при передаче; соединение ограничено локальным каналом между вашими устройствами. Этап сопряжения (QR-код или PIN-код) подтверждает, что вы намерены подключиться именно к этому ближайшему устройству.</string>
+    <string name="privacy_permissions_title">Разрешения и их назначение</string>
+    <string name="privacy_permissions_body">Разрешения «Устройства Wi-Fi рядом» (или «Местоположение» на старых версиях Android) используются для обнаружения устройств. Разрешения Bluetooth включают резервный канал. Разрешение на уведомления позволяет показывать локальные уведомления о статусе передач. Каждое разрешение запрашивается только если этого требует ваша версия Android, и вы можете в любой момент просмотреть или отозвать их в настройках Android.</string>
+    <string name="privacy_sharing_title">Передача данных третьим лицам</string>
+    <string name="privacy_sharing_body">Данные не передаются, не продаются и не отправляются третьим лицам. Приложение связывается ровно с одним устройством: тем, с которым вы активно обмениваетесь файлами.</string>
+    <string name="privacy_retention_title">Хранение и удаление данных</string>
+    <string name="privacy_retention_body">Настройки и история остаются на устройстве, пока вы их не удалите. Вы можете очистить всю историю передач на экране «История», изменить настройки в любой момент и удалить полученные файлы из папки загрузок. Удаление приложения стирает его сохранённые данные.</string>
+    <string name="privacy_rights_title">Ваши права в области конфиденциальности</string>
+    <string name="privacy_rights_body">Поскольку Techy Share не обрабатывает персональные данные на серверах, весь контроль остаётся за вами: проверяйте разрешения, очищайте историю, отключайте уведомления или прекращайте обмен в любой момент — из приложения или настроек Android.</string>
+    <string name="privacy_contact_title">Связаться с нами</string>
+    <string name="privacy_contact_body">Если у вас есть вопросы по этой политике или обработке данных в Techy Share, напишите нам:</string>
+    <string name="privacy_contact_email_value">contact@techvisiondz.com</string>
+    <string name="privacy_footer_note">Эта политика описывает фактическое поведение Techy Share в этой версии. Вся обработка происходит локально на вашем устройстве.</string>
+
+    <!-- About -->
+    <string name="about_tagline">Делитесь без границ</string>
+    <string name="about_description">Techy Share — быстрое офлайн-приложение для обмена файлами между устройствами. Отправляйте и получайте фото, видео, документы и приложения через Wi-Fi Direct и Bluetooth — без учётных записей, облака и интернета.</string>
+    <string name="about_developer_title">Разработчик</string>
+    <string name="about_contact_title">Контакты</string>
+    <string name="about_contact_action">Отправить письмо</string>
+    <string name="about_copyright">© Tech Vision DZ — Все права защищены</string>
 
     <!-- Accessibility content descriptions -->
     <string name="wifi_direct_desc">Wi-Fi Direct</string>

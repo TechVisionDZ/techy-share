@@ -1,6 +1,7 @@
 package com.techvisiondz.techyshare.presentation.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Security
@@ -21,7 +22,8 @@ import com.techvisiondz.techyshare.R
 fun TechyTopBar(
     title: String,
     isDarkTheme: Boolean,
-    onToggleTheme: () -> Unit
+    onToggleTheme: () -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     TopAppBar(
         title = {
@@ -31,18 +33,31 @@ fun TechyTopBar(
                 style = MaterialTheme.typography.titleLarge
             )
         },
+        navigationIcon = {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back),
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        },
         actions = {
-            IconButton(onClick = { }) {
-                Icon(
-                    imageVector = Icons.Default.Security,
-                    contentDescription = stringResource(R.string.offline_guarantee),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+            if (onBack == null) {
+                IconButton(onClick = { }) {
+                    Icon(
+                        imageVector = Icons.Default.Security,
+                        contentDescription = stringResource(R.string.offline_guarantee),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
             IconButton(onClick = onToggleTheme) {
                 Icon(
                     imageVector = if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
-                    contentDescription = "Toggle Theme",
+                    contentDescription = stringResource(R.string.topbar_toggle_theme),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }

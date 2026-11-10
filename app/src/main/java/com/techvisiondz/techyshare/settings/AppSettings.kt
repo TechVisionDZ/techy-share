@@ -7,5 +7,6 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val preferredTransport: ConnectionType = ConnectionType.WIFI_DIRECT,
     val language: LanguageOption = LanguageOption.ENGLISH,
-    val storageLocation: String = "Download/TechyShare"
+    val storageLocation: String = "Download/TechyShare",
+    val notificationsEnabled: Boolean = true
 )

@@ -45,4 +45,10 @@ class SettingsViewModel(
             settingsRepository.updateLanguage(language)
         }
     }
+
+    fun updateNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.updateNotificationsEnabled(enabled)
+        }
+    }
 }

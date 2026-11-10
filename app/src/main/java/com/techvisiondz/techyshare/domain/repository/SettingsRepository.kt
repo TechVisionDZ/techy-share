@@ -12,4 +12,5 @@ interface SettingsRepository {
     suspend fun updateThemeMode(mode: ThemeMode)
     suspend fun updatePreferredTransport(transport: ConnectionType)
     suspend fun updateLanguage(language: LanguageOption)
+    suspend fun updateNotificationsEnabled(enabled: Boolean)
 }

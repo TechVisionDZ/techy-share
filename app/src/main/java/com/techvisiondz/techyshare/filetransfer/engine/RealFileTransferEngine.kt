@@ -17,6 +17,7 @@ import com.techvisiondz.techyshare.domain.repository.TransferHistoryRepository
 import com.techvisiondz.techyshare.filetransfer.protocol.ProtocolMessage
 import com.techvisiondz.techyshare.filetransfer.protocol.ProtocolSerializer
 import com.techvisiondz.techyshare.filetransfer.protocol.TransferProtocol
+import com.techvisiondz.techyshare.notifications.TransferNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -59,11 +60,51 @@ class RealFileTransferEngine(
     private val _activeSessions = MutableStateFlow<List<TransferSession>>(emptyList())
     override val activeSessions: Flow<List<TransferSession>> = _activeSessions.asStateFlow()
 
+    private val notifier = TransferNotifier(context, settingsRepository)
+
     val pendingIncomingOffer = MutableStateFlow<PendingOffer?>(null)
 
     init {
         cleanupOrphanedTempFiles()
         startServer()
+        observeSessionTerminalStatuses()
+    }
+
+    /**
+     * Observes every active session's status and posts a purely local
+     * notification when a transfer reaches a terminal state (completed,
+     * failed or cancelled). Deduplicated per session so each transfer
+     * notifies exactly once, regardless of how many status emissions occur.
+     */
+    private fun observeSessionTerminalStatuses() {
+        val notifiedSessions = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+        engineScope.launch {
+            _activeSessions.collect { sessions ->
+                sessions.forEach { session ->
+                    engineScope.launch {
+                        var lastStatus: TransferStatus? = null
+                        session.status.collect { status ->
+                            if (status in TERMINAL_STATUSES &&
+                                lastStatus !in TERMINAL_STATUSES &&
+                                notifiedSessions.add(session.sessionId)
+                            ) {
+                                notifier.notifyTransferResult(
+                                    isIncoming = session.isIncoming,
+                                    status = status,
+                                    fileName = session.currentFile.name
+                                )
+                            }
+                            lastStatus = status
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private companion object {
+        private val TERMINAL_STATUSES =
+            setOf(TransferStatus.COMPLETED, TransferStatus.FAILED, TransferStatus.CANCELLED)
     }
 
     private fun cleanupOrphanedTempFiles() {

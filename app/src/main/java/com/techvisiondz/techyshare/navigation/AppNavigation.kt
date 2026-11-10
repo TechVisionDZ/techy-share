@@ -29,6 +29,10 @@ import com.techvisiondz.techyshare.presentation.receive.ReceiveScreen
 import com.techvisiondz.techyshare.presentation.receive.ReceiveViewModel
 import com.techvisiondz.techyshare.presentation.send.SendScreen
 import com.techvisiondz.techyshare.presentation.send.SendViewModel
+import com.techvisiondz.techyshare.presentation.settings.AboutScreen
+import com.techvisiondz.techyshare.presentation.settings.NotificationsScreen
+import com.techvisiondz.techyshare.presentation.settings.PermissionsScreen
+import com.techvisiondz.techyshare.presentation.settings.PrivacyPolicyScreen
 import com.techvisiondz.techyshare.presentation.settings.SettingsScreen
 import com.techvisiondz.techyshare.presentation.settings.SettingsViewModel
 import com.techvisiondz.techyshare.presentation.transfer.TransferScreen
@@ -50,6 +54,8 @@ fun AppNavigation(
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: NavRoutes.Home.route
+    val isSettingsSubPage =
+        NavRoutes.settingsSubPages.any { it.route == currentRoute }
 
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val sendUiState by sendViewModel.uiState.collectAsStateWithLifecycle()
@@ -81,6 +87,14 @@ fun AppNavigation(
                     NavRoutes.Receive.route -> stringResource(R.string.receive_title)
                     NavRoutes.History.route -> stringResource(R.string.history_title)
                     NavRoutes.Settings.route -> stringResource(R.string.settings_title)
+                    NavRoutes.SettingsNotifications.route ->
+                        stringResource(R.string.settings_notifications_title)
+                    NavRoutes.SettingsPermissions.route ->
+                        stringResource(R.string.settings_permissions_title)
+                    NavRoutes.SettingsPrivacy.route ->
+                        stringResource(R.string.settings_privacy_title)
+                    NavRoutes.SettingsAbout.route ->
+                        stringResource(R.string.settings_about_title)
                     else -> stringResource(R.string.home_title)
                 }
 
@@ -91,20 +105,27 @@ fun AppNavigation(
                         settingsViewModel.updateThemeMode(
                             if (isDarkTheme) ThemeMode.LIGHT else ThemeMode.DARK
                         )
+                    },
+                    onBack = if (isSettingsSubPage) {
+                        { navController.popBackStack() }
+                    } else {
+                        null
                     }
                 )
             },
             bottomBar = {
-                TechyBottomBar(
-                    currentRoute = currentRoute,
-                    onNavigate = { route ->
-                        navController.navigate(route) {
-                            popUpTo(NavRoutes.Home.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+                if (!isSettingsSubPage) {
+                    TechyBottomBar(
+                        currentRoute = currentRoute,
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                popUpTo(NavRoutes.Home.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
         ) { innerPadding ->
             NavHost(
@@ -207,6 +228,47 @@ fun AppNavigation(
                                 // AppLocale recreates it directly.
                                 AppLocale.apply(activity, option)
                             }
+                        },
+                        onOpenNotifications = {
+                            navController.navigate(NavRoutes.SettingsNotifications.route)
+                        },
+                        onOpenPermissions = {
+                            navController.navigate(NavRoutes.SettingsPermissions.route)
+                        },
+                        onOpenPrivacy = {
+                            navController.navigate(NavRoutes.SettingsPrivacy.route)
+                        },
+                        onOpenAbout = {
+                            navController.navigate(NavRoutes.SettingsAbout.route)
+                        }
+                    )
+                }
+
+                composable(NavRoutes.SettingsNotifications.route) {
+                    NotificationsScreen(
+                        settings = settingsState,
+                        onUpdateNotificationsEnabled = {
+                            settingsViewModel.updateNotificationsEnabled(it)
+                        }
+                    )
+                }
+
+                composable(NavRoutes.SettingsPermissions.route) {
+                    PermissionsScreen(
+                        onOpenNotificationSettings = {
+                            navController.navigate(NavRoutes.SettingsNotifications.route)
+                        }
+                    )
+                }
+
+                composable(NavRoutes.SettingsPrivacy.route) {
+                    PrivacyPolicyScreen()
+                }
+
+                composable(NavRoutes.SettingsAbout.route) {
+                    AboutScreen(
+                        onOpenPrivacy = {
+                            navController.navigate(NavRoutes.SettingsPrivacy.route)
                         }
                     )
                 }
