@@ -1,6 +1,7 @@
 package com.techvisiondz.techyshare.permissions
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -28,6 +29,7 @@ import androidx.core.content.ContextCompat
 object PermissionManager {
 
     /** All runtime permissions the Wi-Fi transport needs for the given SDK level. */
+    @SuppressLint("InlinedApi")
     fun requiredWifiRuntimePermissions(sdkInt: Int): List<String> {
         return if (sdkInt >= Build.VERSION_CODES.TIRAMISU) {
             listOf(Manifest.permission.NEARBY_WIFI_DEVICES)
@@ -43,6 +45,7 @@ object PermissionManager {
      * Runtime permissions the Bluetooth transport needs for the given SDK level.
      * Empty below Android 12: BLUETOOTH/BLUETOOTH_ADMIN are install-time there.
      */
+    @SuppressLint("InlinedApi")
     fun requiredBluetoothRuntimePermissions(sdkInt: Int): List<String> {
         return if (sdkInt >= Build.VERSION_CODES.S) {
             listOf(

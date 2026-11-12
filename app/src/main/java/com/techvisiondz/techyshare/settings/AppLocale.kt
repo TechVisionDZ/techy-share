@@ -1,5 +1,6 @@
 package com.techvisiondz.techyshare.settings
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
@@ -83,6 +84,7 @@ object AppLocale {
         }
     }
 
+    @SuppressLint("AppBundleLocaleChanges")
     private fun wrap(base: Context, languageTag: String): Context {
         val locale = Locale.forLanguageTag(languageTag)
         Locale.setDefault(locale)

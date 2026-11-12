@@ -1,6 +1,7 @@
 package com.techvisiondz.techyshare.presentation.settings
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -71,6 +72,7 @@ import com.techvisiondz.techyshare.permissions.PermissionStatusPresenter.RowStat
  * Direct: they are displayed as the fallback transport they are.
  */
 @Composable
+@SuppressLint("InlinedApi")
 fun PermissionsScreen(
     onOpenNotificationSettings: () -> Unit,
     modifier: Modifier = Modifier

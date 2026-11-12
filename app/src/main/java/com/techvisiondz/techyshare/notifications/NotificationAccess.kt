@@ -1,6 +1,7 @@
 package com.techvisiondz.techyshare.notifications
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -68,6 +69,7 @@ object NotificationAccessEvaluator {
 /** Reads the real device notification state. All probes are defensive. */
 object NotificationAccess {
 
+    @SuppressLint("InlinedApi")
     fun probe(
         context: Context,
         sdkInt: Int = Build.VERSION.SDK_INT,

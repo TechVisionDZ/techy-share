@@ -1,6 +1,7 @@
 package com.techvisiondz.techyshare.permissions
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.os.Build
 import com.techvisiondz.techyshare.notifications.NotificationAccessStatus
 
@@ -157,6 +158,7 @@ object PermissionStatusPresenter {
     }
 
     /** Convenience: the runtime permission strings to request for a row. */
+    @SuppressLint("InlinedApi")
     fun requestablePermissions(id: RowId, sdkInt: Int): List<String> = when (id) {
         RowId.WIFI -> PermissionManager.requiredWifiRuntimePermissions(sdkInt)
         RowId.BLUETOOTH -> PermissionManager.requiredBluetoothRuntimePermissions(sdkInt)
