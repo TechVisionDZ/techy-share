@@ -184,6 +184,12 @@ fun AppNavigation(
                         uiState = transferUiState,
                         onTogglePause = { transferViewModel.togglePause() },
                         onCancelTransfer = { transferViewModel.cancelTransfer() },
+                        onConfirmSecurity = { id ->
+                            transferViewModel.respondToSecurityPrompt(id, approved = true)
+                        },
+                        onDeclineSecurity = { id ->
+                            transferViewModel.respondToSecurityPrompt(id, approved = false)
+                        },
                         onDoneClick = {
                             sendViewModel.clearSelection()
                             navController.navigate(NavRoutes.Home.route) {
@@ -198,7 +204,13 @@ fun AppNavigation(
                         uiState = receiveUiState,
                         onToggleReceiving = { receiveViewModel.toggleReceiving(it) },
                         onAcceptIncoming = { receiveViewModel.acceptIncoming() },
-                        onDeclineIncoming = { receiveViewModel.declineIncoming() }
+                        onDeclineIncoming = { receiveViewModel.declineIncoming() },
+                        onConfirmSecurity = { id ->
+                            receiveViewModel.respondToSecurityPrompt(id, approved = true)
+                        },
+                        onDeclineSecurity = { id ->
+                            receiveViewModel.respondToSecurityPrompt(id, approved = false)
+                        }
                     )
                 }
 

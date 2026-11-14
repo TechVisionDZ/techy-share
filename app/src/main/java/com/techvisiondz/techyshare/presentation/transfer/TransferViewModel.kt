@@ -7,6 +7,7 @@ import com.techvisiondz.techyshare.domain.model.FileItem
 import com.techvisiondz.techyshare.domain.model.PeerDevice
 import com.techvisiondz.techyshare.domain.model.TransferStatus
 import com.techvisiondz.techyshare.filetransfer.engine.FileTransferEngine
+import com.techvisiondz.techyshare.filetransfer.engine.PendingHandshake
 import com.techvisiondz.techyshare.filetransfer.engine.TransferProgress
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +24,8 @@ data class TransferUiState(
     val speedBytesPerSec: Long = 0L,
     val etaSeconds: Long = 0L,
     val status: TransferStatus = TransferStatus.IN_PROGRESS,
-    val isPaused: Boolean = false
+    val isPaused: Boolean = false,
+    val securityPrompt: PendingHandshake? = null
 ) {
     val currentFile: FileItem?
         get() = files.getOrNull(currentFileIndex)
@@ -53,6 +55,13 @@ class TransferViewModel(
         }
 
         viewModelScope.launch {
+            launch {
+                fileTransferEngine.pendingHandshakes.collect { handshakes ->
+                    _uiState.update {
+                        it.copy(securityPrompt = handshakes.firstOrNull { h -> !h.isIncoming })
+                    }
+                }
+            }
             val session = fileTransferEngine.sendFiles(peer, files, WifiDirectTransport())
             currentSessionId = session.sessionId
 
@@ -74,6 +83,10 @@ class TransferViewModel(
                 }
             }
         }
+    }
+
+    fun respondToSecurityPrompt(handshakeId: String, approved: Boolean) {
+        fileTransferEngine.respondToHandshake(handshakeId, approved)
     }
 
     fun togglePause() {

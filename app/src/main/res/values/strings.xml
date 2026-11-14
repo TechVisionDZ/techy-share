@@ -100,8 +100,12 @@
     <string name="receiving_mode_off">Receiving Mode Disabled</string>
     <string name="receiving_mode_off_desc">Turn on the toggle above to make your device visible</string>
     <string name="device_label">Device: %1$s</string>
-    <string name="qr_pin_title">QR Code &amp; Direct Connection PIN</string>
-    <string name="qr_pin_desc">Senders can scan or enter PIN: %1$s</string>
+    <string name="security_verify_title">Verify connection code</string>
+    <string name="security_verify_desc">Both devices must show the same code. Only confirm if they match.</string>
+    <string name="security_confirm_match">Codes match</string>
+    <string name="security_decline_secure">Codes differ</string>
+    <string name="secure_connection_title">Secure encrypted connection</string>
+    <string name="secure_connection_desc">Before any file is sent, both devices create an encrypted session and display a verification code you must compare.</string>
     <string name="incoming_transfer_prompt">Incoming Transfer Request</string>
     <string name="incoming_transfer_from">%1$s wants to send:\n\"%2$s\" (%3$s)</string>
     <string name="accept">Accept</string>
@@ -114,6 +118,7 @@
     <string name="transfer_speed">Speed: %1$s</string>
     <string name="eta_remaining">ETA: %1$s</string>
     <string name="status_in_progress">Transfer in Progress…</string>
+    <string name="status_connecting">Connecting securely…</string>
     <string name="status_paused">Transfer Paused</string>
     <string name="status_completed">Transfer Completed Successfully!</string>
     <string name="status_failed">Transfer Failed</string>
@@ -228,7 +233,7 @@
     <string name="privacy_connectivity_title">Wi-Fi Direct and Bluetooth usage</string>
     <string name="privacy_connectivity_body">The app requests nearby-device permissions solely to discover and connect to devices physically close to you. Wi-Fi Direct and Bluetooth are separate transports: Bluetooth is only a fallback when Wi-Fi Direct is unavailable. The app does not scan for, connect to or communicate with any device over the internet.</string>
     <string name="privacy_security_title">File transfer security</string>
-    <string name="privacy_security_body">Every transferred file is verified with a SHA-256 checksum to detect data corruption and confirm the transfer completed intact. Transfers run over a direct local connection between the paired devices and no file content is sent over the internet. Transferred payloads are not encrypted by the app in transit; the connection is limited to the local link between your devices. A pairing step (QR code or PIN) confirms that you intended to connect to the specific nearby device.</string>
+    <string name="privacy_security_body">Before any file is sent, both devices create a secure session using ephemeral Elliptic-Curve keys and AES-256-GCM authenticated encryption. File names, metadata and contents are encrypted in transit, and each device shows a short verification code that you must confirm matches on both screens to guard against man-in-the-middle attacks. Every transferred file is also verified with a SHA-256 checksum (integrity check, not encryption) to confirm the transfer completed intact. Files stay on the participating devices: there is no cloud transfer service or external file server, and the app does not upload files.</string>
     <string name="privacy_permissions_title">Permissions explanation</string>
     <string name="privacy_permissions_body">Nearby Wi-Fi devices (or location on older Android versions) are used for device discovery. Bluetooth permissions enable the fallback transport. The notification permission allows local transfer-status notifications. Each permission is requested only when your Android version requires it, and you can review or revoke them at any time in Android Settings.</string>
     <string name="privacy_sharing_title">Data sharing</string>

@@ -6,6 +6,7 @@ import java.security.KeyPairGenerator
 import java.security.PrivateKey
 import java.security.PublicKey
 import java.security.SecureRandom
+import java.security.spec.ECGenParameterSpec
 import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 import javax.crypto.Cipher
@@ -21,7 +22,7 @@ object SecurePairingCrypto {
 
     fun generateKeyPair(): KeyPair {
         val kpg = KeyPairGenerator.getInstance("EC")
-        kpg.initialize(256)
+        kpg.initialize(ECGenParameterSpec("secp256r1"))
         return kpg.generateKeyPair()
     }
 

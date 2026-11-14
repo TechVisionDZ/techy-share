@@ -18,6 +18,10 @@ import com.techvisiondz.techyshare.filetransfer.protocol.ProtocolMessage
 import com.techvisiondz.techyshare.filetransfer.protocol.ProtocolSerializer
 import com.techvisiondz.techyshare.filetransfer.protocol.TransferProtocol
 import com.techvisiondz.techyshare.notifications.TransferNotifier
+import com.techvisiondz.techyshare.security.SecureChannel
+import com.techvisiondz.techyshare.security.SecureException
+import com.techvisiondz.techyshare.security.SecureProtocol
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,8 +34,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.DataInputStream
-import java.io.DataOutputStream
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -59,6 +62,12 @@ class RealFileTransferEngine(
 
     private val _activeSessions = MutableStateFlow<List<TransferSession>>(emptyList())
     override val activeSessions: Flow<List<TransferSession>> = _activeSessions.asStateFlow()
+
+    private val _pendingHandshakes = MutableStateFlow<List<PendingHandshake>>(emptyList())
+    override val pendingHandshakes: StateFlow<List<PendingHandshake>> =
+        _pendingHandshakes.asStateFlow()
+
+    private val handshakeCompletions = mutableMapOf<String, CompletableDeferred<Boolean>>()
 
     private val notifier = TransferNotifier(context, settingsRepository)
 
@@ -105,6 +114,12 @@ class RealFileTransferEngine(
     private companion object {
         private val TERMINAL_STATUSES =
             setOf(TransferStatus.COMPLETED, TransferStatus.FAILED, TransferStatus.CANCELLED)
+
+        /** Socket read timeout applied while the secure handshake is in progress. */
+        private const val HANDSHAKE_SOCKET_TIMEOUT_MS = 130_000
+
+        /** Upper bound for a single declared file size (8 TiB) — sanity only. */
+        private const val MAX_FILE_SIZE_BYTES = 8L * 1024 * 1024 * 1024 * 1024
     }
 
     private fun cleanupOrphanedTempFiles() {
@@ -132,12 +147,16 @@ class RealFileTransferEngine(
                     while (isActive && serverSocket?.isClosed == false) {
                         val clientSocket = serverSocket!!.accept()
                         handleIncomingConnection(
-                            clientSocket.inputStream,
-                            clientSocket.outputStream,
-                            clientSocket.inetAddress?.hostAddress ?: "Wi-Fi Device"
-                        ) {
-                            try { clientSocket.close() } catch (_: Exception) {}
-                        }
+                            inputStream = clientSocket.inputStream,
+                            outputStream = clientSocket.outputStream,
+                            remoteAddress = clientSocket.inetAddress?.hostAddress ?: "Wi-Fi Device",
+                            setReadTimeout = { ms ->
+                                try { clientSocket.soTimeout = ms } catch (_: Exception) {}
+                            },
+                            onClose = {
+                                try { clientSocket.close() } catch (_: Exception) {}
+                            }
+                        )
                     }
                 } catch (e: Exception) {}
             }
@@ -154,12 +173,14 @@ class RealFileTransferEngine(
                             @SuppressLint("MissingPermission")
                             val remoteAddr = btSocket.remoteDevice?.address ?: "Bluetooth Device"
                             handleIncomingConnection(
-                                btSocket.inputStream,
-                                btSocket.outputStream,
-                                remoteAddr
-                            ) {
-                                try { btSocket.close() } catch (_: Exception) {}
-                            }
+                                inputStream = btSocket.inputStream,
+                                outputStream = btSocket.outputStream,
+                                remoteAddress = remoteAddr,
+                                setReadTimeout = { _ -> /* RFCOMM sockets have no soTimeout */ },
+                                onClose = {
+                                    try { btSocket.close() } catch (_: Exception) {}
+                                }
+                            )
                         }
                     }
                 } catch (e: Exception) {}
@@ -176,39 +197,148 @@ class RealFileTransferEngine(
         } catch (e: Exception) {}
     }
 
+    /**
+     * Responder side: runs the authenticated ECDH handshake (including the
+     * user-facing SAS confirmation), then reads the encrypted transfer offer.
+     * Nothing is exposed to the UI until the secure session is established.
+     */
     private fun handleIncomingConnection(
         inputStream: InputStream,
         outputStream: OutputStream,
         remoteAddress: String,
+        setReadTimeout: (Int) -> Unit,
         onClose: () -> Unit
     ) {
         engineScope.launch {
+            var channel: SecureChannel? = null
             try {
-                val dis = DataInputStream(inputStream)
-                val msgType = ProtocolSerializer.verifyHeader(dis)
-
-                if (msgType == TransferProtocol.MSG_TRANSFER_OFFER) {
-                    val offer = ProtocolSerializer.readTransferOffer(dis)
-                    pendingIncomingOffer.value = PendingOffer(
-                        offer = offer,
-                        inputStream = inputStream,
-                        outputStream = outputStream,
-                        remoteAddress = remoteAddress,
-                        onClose = onClose
+                setReadTimeout(HANDSHAKE_SOCKET_TIMEOUT_MS)
+                channel = SecureChannel.responder(inputStream, outputStream) { sas ->
+                    requestUserConfirmation(
+                        isIncoming = true,
+                        sasCode = sas,
+                        peerLabel = remoteAddress
                     )
                 }
+                setReadTimeout(0)
+
+                val offerFrame = channel.receive()
+                if (offerFrame.type != TransferProtocol.MSG_TRANSFER_OFFER) {
+                    throw SecureException.invalidFrame(
+                        "Expected transfer offer, got type ${offerFrame.type}"
+                    )
+                }
+                val offer = ProtocolSerializer.decodeBody(
+                    TransferProtocol.MSG_TRANSFER_OFFER,
+                    offerFrame.payload
+                ) as ProtocolMessage.TransferOffer
+                validateOfferMetadata(offer, channel.sessionId)
+
+                pendingIncomingOffer.value?.onClose()
+                pendingIncomingOffer.value = PendingOffer(
+                    offer = offer,
+                    channel = channel,
+                    remoteAddress = remoteAddress,
+                    onClose = onClose
+                )
             } catch (e: Exception) {
+                try { channel?.close() } catch (_: Exception) {}
                 onClose()
             }
         }
+    }
+
+    private fun validateOfferMetadata(
+        offer: ProtocolMessage.TransferOffer,
+        expectedSessionId: String
+    ) {
+        if (offer.sessionId != expectedSessionId) {
+            throw SecureException.invalidMetadata("Offer session id mismatch")
+        }
+        if (offer.fileSize < 0 || offer.fileSize > MAX_FILE_SIZE_BYTES) {
+            throw SecureException.invalidMetadata("Invalid file size: ${offer.fileSize}")
+        }
+        if (offer.fileName.isBlank() || offer.fileName.length > SecureProtocol.MAX_METADATA_STRING_LENGTH) {
+            throw SecureException.invalidMetadata("Invalid file name")
+        }
+        if (offer.senderDeviceName.length > SecureProtocol.MAX_METADATA_STRING_LENGTH ||
+            offer.mimeType.length > SecureProtocol.MAX_METADATA_STRING_LENGTH ||
+            offer.checksumSha256.length > 256
+        ) {
+            throw SecureException.invalidMetadata("Invalid offer metadata")
+        }
+    }
+
+    private fun validateFileHeaderMetadata(
+        header: ProtocolMessage.FileHeader,
+        expectedSessionId: String
+    ) {
+        if (header.sessionId != expectedSessionId) {
+            throw SecureException.invalidMetadata("File header session id mismatch")
+        }
+        if (header.fileSize < 0 || header.fileSize > MAX_FILE_SIZE_BYTES) {
+            throw SecureException.invalidMetadata("Invalid file size: ${header.fileSize}")
+        }
+        if (header.fileName.isBlank() || header.fileName.length > SecureProtocol.MAX_METADATA_STRING_LENGTH ||
+            header.mimeType.length > SecureProtocol.MAX_METADATA_STRING_LENGTH ||
+            header.checksumSha256.length > 256
+        ) {
+            throw SecureException.invalidMetadata("Invalid file header metadata")
+        }
+    }
+
+    /**
+     * Registers a pending SAS verification prompt and suspends until the user
+     * responds (or the handshake times out). The deferred is completed by
+     * [respondToHandshake].
+     */
+    private suspend fun requestUserConfirmation(
+        isIncoming: Boolean,
+        sasCode: String,
+        peerLabel: String
+    ): Boolean {
+        val id = UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<Boolean>()
+        synchronized(handshakeCompletions) {
+            handshakeCompletions[id] = deferred
+        }
+        _pendingHandshakes.update { list ->
+            list + PendingHandshake(
+                id = id,
+                sasCode = sasCode,
+                isIncoming = isIncoming,
+                peerLabel = peerLabel
+            )
+        }
+        return try {
+            withTimeoutOrNull(SecureProtocol.HANDSHAKE_USER_TIMEOUT_MS) {
+                deferred.await()
+            } ?: false
+        } finally {
+            _pendingHandshakes.update { list -> list.filterNot { it.id == id } }
+            synchronized(handshakeCompletions) {
+                handshakeCompletions.remove(id)
+            }
+        }
+    }
+
+    override fun respondToHandshake(handshakeId: String, approved: Boolean) {
+        val deferred = synchronized(handshakeCompletions) {
+            handshakeCompletions[handshakeId]
+        }
+        deferred?.complete(approved)
     }
 
     suspend fun declineIncomingTransfer() = withContext(Dispatchers.IO) {
         val pending = pendingIncomingOffer.value ?: return@withContext
         pendingIncomingOffer.value = null
         try {
-            val dos = DataOutputStream(pending.outputStream)
-            ProtocolSerializer.writeTransferDecline(dos, ProtocolMessage.TransferDecline(pending.offer.sessionId, "User declined transfer"))
+            pending.channel.send(
+                TransferProtocol.MSG_TRANSFER_DECLINE,
+                ProtocolSerializer.encodeBody(
+                    ProtocolMessage.TransferDecline(pending.offer.sessionId, "User declined transfer")
+                )
+            )
         } catch (e: Exception) {}
         finally {
             pending.onClose()
@@ -238,6 +368,7 @@ class RealFileTransferEngine(
         engineScope.launch {
             var socket: Socket? = null
             var btSocket: BluetoothSocket? = null
+            var secureChannel: SecureChannel? = null
             try {
                 val inputStream: InputStream
                 val outputStream: OutputStream
@@ -256,13 +387,26 @@ class RealFileTransferEngine(
                 } else {
                     val targetIp = if (peer.address.isNotBlank()) peer.address else "192.168.49.1"
                     socket = Socket(targetIp, TransferProtocol.DEFAULT_PORT)
-                    socket.soTimeout = 0
+                    socket.soTimeout = HANDSHAKE_SOCKET_TIMEOUT_MS
                     inputStream = socket.inputStream
                     outputStream = socket.outputStream
                 }
 
-                val dos = DataOutputStream(outputStream)
-                val dis = DataInputStream(inputStream)
+                session.updateStatus(TransferStatus.CONNECTING)
+
+                // Authenticated secure session: ephemeral ECDH + user-verified SAS.
+                secureChannel = SecureChannel.initiator(
+                    inputStream,
+                    outputStream,
+                    session.sessionId
+                ) { sas ->
+                    requestUserConfirmation(
+                        isIncoming = false,
+                        sasCode = sas,
+                        peerLabel = peer.name
+                    )
+                }
+                socket?.soTimeout = 0
 
                 val appSettings = settingsRepository.getSettings().first()
 
@@ -280,7 +424,7 @@ class RealFileTransferEngine(
                 }
                 val checksum0 = digest0.digest().joinToString("") { "%02x".format(it) }
 
-                // 1. Send Transfer Offer with SHA-256 checksum
+                // 1. Send Transfer Offer (encrypted) with SHA-256 checksum
                 val offer = ProtocolMessage.TransferOffer(
                     sessionId = session.sessionId,
                     senderDeviceName = appSettings.deviceName,
@@ -289,26 +433,57 @@ class RealFileTransferEngine(
                     mimeType = firstFile.mimeType,
                     checksumSha256 = checksum0
                 )
-                ProtocolSerializer.writeTransferOffer(dos, offer)
+                secureChannel.send(
+                    TransferProtocol.MSG_TRANSFER_OFFER,
+                    ProtocolSerializer.encodeBody(offer)
+                )
 
-                // 2. Read Accept or Decline
-                val responseType = ProtocolSerializer.verifyHeader(dis)
-                if (responseType == TransferProtocol.MSG_TRANSFER_DECLINE) {
-                    session.updateStatus(TransferStatus.CANCELLED)
-                    recordHistorySession(session, firstFile.name, firstFile.sizeBytes, TransferStatus.CANCELLED)
-                    return@launch
-                } else if (responseType != TransferProtocol.MSG_TRANSFER_ACCEPT) {
-                    session.updateStatus(TransferStatus.FAILED)
-                    recordHistorySession(session, firstFile.name, firstFile.sizeBytes, TransferStatus.FAILED)
-                    return@launch
+                // 2. Read Accept or Decline (encrypted)
+                val response = secureChannel.receive()
+                when (response.type) {
+                    TransferProtocol.MSG_TRANSFER_DECLINE -> {
+                        session.updateStatus(TransferStatus.CANCELLED)
+                        recordHistorySession(session, firstFile.name, firstFile.sizeBytes, TransferStatus.CANCELLED)
+                        return@launch
+                    }
+                    TransferProtocol.MSG_TRANSFER_ACCEPT -> Unit
+                    else -> throw SecureException.invalidFrame(
+                        "Expected accept/decline, got type ${response.type}"
+                    )
                 }
 
-                // 3. Stream File Payload(s)
+                // 3. Stream File Payload(s) as authenticated encrypted chunks
                 session.updateStatus(TransferStatus.IN_PROGRESS)
                 var totalBytesTransferredSoFar = 0L
                 val startTime = System.currentTimeMillis()
 
                 for ((index, fileItem) in files.withIndex()) {
+                    if (index > 0) {
+                        // FileHeader precedes that file's chunks.
+                        val fileUriForHeader = Uri.parse(fileItem.uriPath)
+                        val headerDigest = MessageDigest.getInstance("SHA-256")
+                        context.contentResolver.openInputStream(fileUriForHeader)?.use { input ->
+                            val buffer = ByteArray(TransferProtocol.BUFFER_SIZE)
+                            var bytesRead: Int
+                            while (input.read(buffer).also { bytesRead = it } != -1) {
+                                headerDigest.update(buffer, 0, bytesRead)
+                            }
+                        } ?: throw IOException("Unable to open URI: ${fileItem.uriPath}")
+                        val fileChecksum = headerDigest.digest().joinToString("") { "%02x".format(it) }
+                        secureChannel.send(
+                            TransferProtocol.MSG_FILE_HEADER,
+                            ProtocolSerializer.encodeBody(
+                                ProtocolMessage.FileHeader(
+                                    sessionId = session.sessionId,
+                                    fileName = fileItem.name,
+                                    fileSize = fileItem.sizeBytes,
+                                    mimeType = fileItem.mimeType,
+                                    checksumSha256 = fileChecksum
+                                )
+                            )
+                        )
+                    }
+
                     val fileUri = Uri.parse(fileItem.uriPath)
                     val fileInput = context.contentResolver.openInputStream(fileUri)
                         ?: throw IOException("Unable to open URI: ${fileItem.uriPath}")
@@ -329,7 +504,10 @@ class RealFileTransferEngine(
                             }
 
                             fileDigest.update(buffer, 0, bytesRead)
-                            dos.write(buffer, 0, bytesRead)
+                            secureChannel.send(
+                                TransferProtocol.MSG_FILE_CHUNK,
+                                buffer.copyOf(bytesRead)
+                            )
                             fileBytesTransferred += bytesRead
                             totalBytesTransferredSoFar += bytesRead
 
@@ -351,37 +529,35 @@ class RealFileTransferEngine(
                                 )
                             }
                         }
-                        dos.flush()
-                    }
-
-                    if (index > 0) {
-                        val fileChecksum = fileDigest.digest().joinToString("") { "%02x".format(it) }
-                        val fileHeader = ProtocolMessage.FileHeader(
-                            sessionId = session.sessionId,
-                            fileName = fileItem.name,
-                            fileSize = fileItem.sizeBytes,
-                            mimeType = fileItem.mimeType,
-                            checksumSha256 = fileChecksum
-                        )
-                        ProtocolSerializer.writeFileHeader(dos, fileHeader)
                     }
 
                     recordHistorySession(session, fileItem.name, fileItem.sizeBytes, TransferStatus.COMPLETED)
                 }
 
-                // 4. Read Ack
-                val ackType = ProtocolSerializer.verifyHeader(dis)
-                if (ackType == TransferProtocol.MSG_TRANSFER_ACK) {
-                    val ack = ProtocolSerializer.readTransferAck(dis)
+                // 4. Signal end of file data, then read final Ack
+                secureChannel.send(
+                    TransferProtocol.MSG_TRANSFER_END,
+                    ProtocolSerializer.encodeBody(ProtocolMessage.TransferEnd(session.sessionId))
+                )
+
+                val ackFrame = secureChannel.receive()
+                if (ackFrame.type == TransferProtocol.MSG_TRANSFER_ACK) {
+                    val ack = ProtocolSerializer.decodeBody(
+                        TransferProtocol.MSG_TRANSFER_ACK,
+                        ackFrame.payload
+                    ) as ProtocolMessage.TransferAck
                     if (ack.isSuccess) {
                         session.updateStatus(TransferStatus.COMPLETED)
                     } else {
                         session.updateStatus(TransferStatus.FAILED)
                     }
+                } else {
+                    session.updateStatus(TransferStatus.FAILED)
                 }
             } catch (e: Exception) {
                 session.updateStatus(TransferStatus.FAILED)
             } finally {
+                try { secureChannel?.close() } catch (_: Exception) {}
                 try { socket?.close() } catch (_: Exception) {}
                 try { btSocket?.close() } catch (_: Exception) {}
             }
@@ -398,6 +574,8 @@ class RealFileTransferEngine(
         pendingIncomingOffer.value = null
 
         val offer = pending.offer
+        val secureChannel = pending.channel
+
         val incomingFileItem = FileItem(
             id = offer.sessionId,
             name = offer.fileName,
@@ -423,11 +601,11 @@ class RealFileTransferEngine(
         _activeSessions.update { it + session }
 
         engineScope.launch {
-            val dos = DataOutputStream(pending.outputStream)
-            val dis = DataInputStream(pending.inputStream)
-
             try {
-                ProtocolSerializer.writeTransferAccept(dos, ProtocolMessage.TransferAccept(offer.sessionId))
+                secureChannel.send(
+                    TransferProtocol.MSG_TRANSFER_ACCEPT,
+                    ProtocolSerializer.encodeBody(ProtocolMessage.TransferAccept(offer.sessionId))
+                )
                 session.updateStatus(TransferStatus.IN_PROGRESS)
 
                 val destDir = TransferProtocol.getDestinationDirectory(context)
@@ -435,12 +613,19 @@ class RealFileTransferEngine(
                 var currentFileSize = offer.fileSize
                 var expectedChecksum = offer.checksumSha256
                 var filesReceivedCount = 0
+                var transferComplete = false
 
-                while (isActive) {
+                while (isActive && !transferComplete) {
+                    // Validate remote metadata before touching the filesystem.
+                    if (currentFileName.isBlank() ||
+                        currentFileSize < 0 || currentFileSize > MAX_FILE_SIZE_BYTES
+                    ) {
+                        throw SecureException.invalidMetadata("Invalid incoming file metadata")
+                    }
+
                     val targetFile = TransferProtocol.getUniqueTargetFile(destDir, "", currentFileName)
                     val tempFile = File(destDir, "${targetFile.name}.tmp")
 
-                    val buffer = ByteArray(TransferProtocol.BUFFER_SIZE)
                     val fileDigest = MessageDigest.getInstance("SHA-256")
                     var bytesReceived = 0L
                     val totalBytes = currentFileSize
@@ -449,13 +634,21 @@ class RealFileTransferEngine(
 
                     FileOutputStream(tempFile).use { fos ->
                         while (bytesReceived < totalBytes) {
-                            val toRead = (totalBytes - bytesReceived).coerceAtMost(buffer.size.toLong()).toInt()
-                            val bytesRead = dis.read(buffer, 0, toRead)
-                            if (bytesRead == -1) break
+                            val frame = secureChannel.receive()
+                            if (frame.type != TransferProtocol.MSG_FILE_CHUNK) {
+                                throw SecureException.invalidFrame(
+                                    "Expected file chunk, got type ${frame.type}"
+                                )
+                            }
+                            if (frame.payload.isEmpty() ||
+                                frame.payload.size > totalBytes - bytesReceived
+                            ) {
+                                throw SecureException.invalidFrame("Invalid file chunk size")
+                            }
 
-                            fileDigest.update(buffer, 0, bytesRead)
-                            fos.write(buffer, 0, bytesRead)
-                            bytesReceived += bytesRead
+                            fileDigest.update(frame.payload)
+                            fos.write(frame.payload)
+                            bytesReceived += frame.payload.size
 
                             val now = System.currentTimeMillis()
                             if (now - lastUpdate >= 300 || bytesReceived == totalBytes) {
@@ -478,12 +671,20 @@ class RealFileTransferEngine(
                         fos.flush()
                     }
 
+                    if (session.status.value == TransferStatus.CANCELLED) {
+                        tempFile.delete()
+                        recordHistorySession(session, currentFileName, currentFileSize, TransferStatus.CANCELLED)
+                        return@launch
+                    }
+
                     // Verify SHA-256 Integrity Checksum
                     val computedChecksum = fileDigest.digest().joinToString("") { "%02x".format(it) }
                     if (expectedChecksum.isNotBlank() && computedChecksum != expectedChecksum) {
                         tempFile.delete()
                         recordHistorySession(session, currentFileName, currentFileSize, TransferStatus.FAILED)
-                        throw IOException("SHA-256 integrity verification failed for $currentFileName")
+                        throw SecureException.integrity(
+                            "SHA-256 integrity verification failed for $currentFileName"
+                        )
                     }
 
                     if (bytesReceived >= totalBytes) {
@@ -496,36 +697,63 @@ class RealFileTransferEngine(
                         throw IOException("Incomplete transfer for $currentFileName")
                     }
 
-                    try {
-                        val nextMsgType = ProtocolSerializer.verifyHeader(dis)
-                        if (nextMsgType == TransferProtocol.MSG_FILE_HEADER) {
-                            val fileHeader = ProtocolSerializer.readFileHeader(dis)
+                    // Next frame decides: another file header or end of transfer.
+                    val nextFrame = secureChannel.receive()
+                    when (nextFrame.type) {
+                        TransferProtocol.MSG_FILE_HEADER -> {
+                            val fileHeader = ProtocolSerializer.decodeBody(
+                                TransferProtocol.MSG_FILE_HEADER,
+                                nextFrame.payload
+                            ) as ProtocolMessage.FileHeader
+                            validateFileHeaderMetadata(fileHeader, offer.sessionId)
                             currentFileName = fileHeader.fileName
                             currentFileSize = fileHeader.fileSize
                             expectedChecksum = fileHeader.checksumSha256
-                        } else {
-                            break
                         }
-                    } catch (e: Exception) {
-                        break
+                        TransferProtocol.MSG_TRANSFER_END -> {
+                            val end = ProtocolSerializer.decodeBody(
+                                TransferProtocol.MSG_TRANSFER_END,
+                                nextFrame.payload
+                            ) as ProtocolMessage.TransferEnd
+                            if (end.sessionId != offer.sessionId) {
+                                throw SecureException.invalidMetadata("Transfer end session mismatch")
+                            }
+                            transferComplete = true
+                        }
+                        else -> throw SecureException.invalidFrame(
+                            "Unexpected frame type ${nextFrame.type} after file data"
+                        )
                     }
                 }
 
-                ProtocolSerializer.writeTransferAck(
-                    dos,
-                    ProtocolMessage.TransferAck(offer.sessionId, isSuccess = true, message = "Received $filesReceivedCount files successfully")
+                secureChannel.send(
+                    TransferProtocol.MSG_TRANSFER_ACK,
+                    ProtocolSerializer.encodeBody(
+                        ProtocolMessage.TransferAck(
+                            offer.sessionId,
+                            isSuccess = true,
+                            message = "Received $filesReceivedCount files successfully"
+                        )
+                    )
                 )
                 session.updateStatus(TransferStatus.COMPLETED)
 
             } catch (e: Exception) {
                 session.updateStatus(TransferStatus.FAILED)
                 try {
-                    ProtocolSerializer.writeTransferAck(
-                        dos,
-                        ProtocolMessage.TransferAck(offer.sessionId, isSuccess = false, message = e.message ?: "Failed")
+                    secureChannel.send(
+                        TransferProtocol.MSG_TRANSFER_ACK,
+                        ProtocolSerializer.encodeBody(
+                            ProtocolMessage.TransferAck(
+                                offer.sessionId,
+                                isSuccess = false,
+                                message = "Transfer failed"
+                            )
+                        )
                     )
                 } catch (_: Exception) {}
             } finally {
+                try { secureChannel.close() } catch (_: Exception) {}
                 pending.onClose()
             }
         }
@@ -559,8 +787,7 @@ class RealFileTransferEngine(
 
 data class PendingOffer(
     val offer: ProtocolMessage.TransferOffer,
-    val inputStream: InputStream,
-    val outputStream: OutputStream,
+    val channel: SecureChannel,
     val remoteAddress: String,
     val onClose: () -> Unit
 )

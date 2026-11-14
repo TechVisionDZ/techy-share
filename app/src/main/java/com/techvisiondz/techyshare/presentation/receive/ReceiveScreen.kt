@@ -1,6 +1,5 @@
 package com.techvisiondz.techyshare.presentation.receive
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,13 +31,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.techvisiondz.techyshare.R
 import com.techvisiondz.techyshare.core.util.FormatUtils
 import com.techvisiondz.techyshare.domain.model.PeerDevice
+import com.techvisiondz.techyshare.filetransfer.engine.PendingHandshake
 import com.techvisiondz.techyshare.presentation.components.PermissionGate
 import com.techvisiondz.techyshare.presentation.components.RadarPulseAnimation
 
@@ -48,6 +47,8 @@ fun ReceiveScreen(
     onToggleReceiving: (Boolean) -> Unit,
     onAcceptIncoming: () -> Unit,
     onDeclineIncoming: () -> Unit,
+    onConfirmSecurity: (String) -> Unit,
+    onDeclineSecurity: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Permission onboarding for the receive transport: the visibility toggle,
@@ -68,7 +69,9 @@ fun ReceiveScreen(
             uiState = uiState,
             onToggleReceiving = onToggleReceiving,
             onAcceptIncoming = onAcceptIncoming,
-            onDeclineIncoming = onDeclineIncoming
+            onDeclineIncoming = onDeclineIncoming,
+            onConfirmSecurity = onConfirmSecurity,
+            onDeclineSecurity = onDeclineSecurity
         )
     }
 }
@@ -78,7 +81,9 @@ private fun ReceiveContent(
     uiState: ReceiveUiState,
     onToggleReceiving: (Boolean) -> Unit,
     onAcceptIncoming: () -> Unit,
-    onDeclineIncoming: () -> Unit
+    onDeclineIncoming: () -> Unit,
+    onConfirmSecurity: (String) -> Unit,
+    onDeclineSecurity: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -157,46 +162,88 @@ private fun ReceiveContent(
             Spacer(modifier = Modifier.height(20.dp))
         }
 
-        // QR Code & Direct Connect PIN Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            )
+        // Secure session verification card
+        SecurityVerificationCard(
+            prompt = uiState.securityPrompt,
+            onConfirm = onConfirmSecurity,
+            onDecline = onDeclineSecurity
+        )
+    }
+}
+
+@Composable
+private fun SecurityVerificationCard(
+    prompt: PendingHandshake?,
+    onConfirm: (String) -> Unit,
+    onDecline: (String) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp)
-            ) {
-                if (uiState.qrBitmap != null) {
-                    Image(
-                        bitmap = uiState.qrBitmap.asImageBitmap(),
-                        contentDescription = stringResource(R.string.qr_pin_title),
-                        modifier = Modifier.size(160.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.QrCode2,
-                        contentDescription = null,
-                        modifier = Modifier.size(96.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
+            Icon(
+                imageVector = Icons.Default.Lock,
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            if (prompt != null) {
                 Text(
-                    text = stringResource(R.string.qr_pin_title),
+                    text = stringResource(R.string.security_verify_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.qr_pin_desc, uiState.pinCode),
+                    text = stringResource(R.string.security_verify_desc),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = prompt.sasCode,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { onDecline(prompt.id) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(text = stringResource(R.string.security_decline_secure))
+                    }
+                    Button(
+                        onClick = { onConfirm(prompt.id) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(text = stringResource(R.string.security_confirm_match))
+                    }
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.secure_connection_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.secure_connection_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

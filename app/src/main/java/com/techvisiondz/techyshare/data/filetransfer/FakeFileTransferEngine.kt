@@ -5,6 +5,7 @@ import com.techvisiondz.techyshare.domain.model.FileItem
 import com.techvisiondz.techyshare.domain.model.PeerDevice
 import com.techvisiondz.techyshare.domain.model.TransferStatus
 import com.techvisiondz.techyshare.filetransfer.engine.FileTransferEngine
+import com.techvisiondz.techyshare.filetransfer.engine.PendingHandshake
 import com.techvisiondz.techyshare.filetransfer.engine.TransferProgress
 import com.techvisiondz.techyshare.filetransfer.engine.TransferSession
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,10 @@ class FakeFileTransferEngine : FileTransferEngine {
 
     private val _activeSessions = MutableStateFlow<List<TransferSession>>(emptyList())
     override val activeSessions: Flow<List<TransferSession>> = _activeSessions.asStateFlow()
+
+    private val _pendingHandshakes = MutableStateFlow<List<PendingHandshake>>(emptyList())
+    override val pendingHandshakes: StateFlow<List<PendingHandshake>> =
+        _pendingHandshakes.asStateFlow()
 
     override suspend fun sendFiles(
         peer: PeerDevice,
@@ -41,6 +46,10 @@ class FakeFileTransferEngine : FileTransferEngine {
 
     override suspend fun cancelTransfer(sessionId: String) {
         _activeSessions.value = _activeSessions.value.filterNot { it.sessionId == sessionId }
+    }
+
+    override fun respondToHandshake(handshakeId: String, approved: Boolean) {
+        // Fake engine never produces handshake prompts.
     }
 }
 

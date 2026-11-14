@@ -100,8 +100,12 @@
     <string name="receiving_mode_off">وضع الاستلام معطّل</string>
     <string name="receiving_mode_off_desc">قم بتشغيل المفتاح أعلاه لجعل جهازك مرئياً</string>
     <string name="device_label">الجهاز: %1$s</string>
-    <string name="qr_pin_title">رمز الاستجابة السريعة ورقم PIN</string>
-    <string name="qr_pin_desc">يمكن للمرسل المسح أو إدخال رقم PIN: %1$s</string>
+    <string name="security_verify_title">التحقق من رمز الاتصال</string>
+    <string name="security_verify_desc">يجب أن يعرض الجهازان الرمز نفسه. لا تؤكد إلا إذا كانا متطابقين.</string>
+    <string name="security_confirm_match">الرمزان متطابقان</string>
+    <string name="security_decline_secure">الرمزان مختلفان</string>
+    <string name="secure_connection_title">اتصال مشفر آمن</string>
+    <string name="secure_connection_desc">قبل إرسال أي ملف، ينشئ الجهازان جلسة مشفرة ويعرضان رمز تحقق يجب مقارنته.</string>
     <string name="incoming_transfer_prompt">طلب نقل وارد</string>
     <string name="incoming_transfer_from">يريد %1$s إرسال:\n\"%2$s\" (%3$s)</string>
     <string name="accept">قبول</string>
@@ -114,6 +118,7 @@
     <string name="transfer_speed">السرعة: %1$s</string>
     <string name="eta_remaining">الوقت المتبقي: %1$s</string>
     <string name="status_in_progress">جاري النقل…</string>
+    <string name="status_connecting">جارٍ الاتصال بأمان…</string>
     <string name="status_paused">تم إيقاف النقل مؤقتاً</string>
     <string name="status_completed">تم النقل بنجاح!</string>
     <string name="status_failed">فشل النقل</string>
@@ -228,7 +233,7 @@
     <string name="privacy_connectivity_title">استخدام Wi-Fi Direct والبلوتوث</string>
     <string name="privacy_connectivity_body">لا يطلب التطبيق أذونات الأجهزة القريبة إلا لاكتشاف الأجهزة الموجودة بالقرب منك فعليًا والاتصال بها. Wi-Fi Direct والبلوتوث قناتان منفصلتان: البلوتوث قناة بديلة فقط عند عدم توفر Wi-Fi Direct. لا يبحث التطبيق عن أي جهاز عبر الإنترنت ولا يتصل به.</string>
     <string name="privacy_security_title">أمان نقل الملفات</string>
-    <string name="privacy_security_body">يُتحقق من كل ملف منقول بمجموع تحقق SHA-256 لاكتشاف تلف البيانات والتأكد من اكتمال النقل سليمًا. تجري عمليات النقل عبر اتصال محلي مباشر بين الجهازين المتصلين ولا يُرسل أي محتوى عبر الإنترنت. لا يُشفّر التطبيق محتوى النقل أثناء النقل؛ ويقتصر الاتصال على الوصلة المحلية بين جهازيك. وتؤكد خطوة الاقتران (رمز QR أو رمز PIN) أنك تريد الاتصال بالجهاز القريب المحدد.</string>
+    <string name="privacy_security_body">قبل إرسال أي ملف، ينشئ الجهازان جلسة آمنة باستخدام مفاتيح منحنى إهليلجي مؤقتة وتشفير AES-256-GCM بمصادقة. تُشفَّر أسماء الملفات والبيانات الوصفية والمحتويات أثناء النقل، ويعرض كل جهاز رمز تحقق قصيرًا يجب تأكيد تطابقه على الشاشتين للحماية من هجمات الوسيط. كما يُتحقق من كل ملف منقول بمجموع تحقق SHA-256 (فحص سلامة وليس تشفيرًا) للتأكد من اكتمال النقل سليمًا. تبقى الملفات على الجهازين المشاركين: لا توجد خدمة نقل سحابية أو خادم ملفات خارجي، ولا يرفع التطبيق الملفات.</string>
     <string name="privacy_permissions_title">شرح الأذونات</string>
     <string name="privacy_permissions_body">تُستخدم أذونات أجهزة Wi-Fi القريبة (أو الموقع في الإصدارات الأقدم) لاكتشاف الأجهزة. وتتيح أذونات البلوتوث القناة البديلة. أما إذن الإشعارات فيتيح إشعارات محلية عن حالة النقل. ويُطلب كل إذن فقط عندما يتطلب إصدار أندرويد لديك ذلك، ويمكنك استعراض الأذونات أو إلغائها في أي وقت من إعدادات أندرويد.</string>
     <string name="privacy_sharing_title">مشاركة البيانات</string>

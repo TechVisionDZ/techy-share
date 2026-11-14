@@ -100,8 +100,12 @@
     <string name="receiving_mode_off">Mode réception désactivé</string>
     <string name="receiving_mode_off_desc">Activez l\'interrupteur ci-dessus pour rendre votre appareil visible</string>
     <string name="device_label">Appareil : %1$s</string>
-    <string name="qr_pin_title">Code QR et code PIN de connexion directe</string>
-    <string name="qr_pin_desc">L\'expéditeur peut scanner ou saisir le PIN : %1$s</string>
+    <string name="security_verify_title">Vérifier le code de connexion</string>
+    <string name="security_verify_desc">Les deux appareils doivent afficher le même code. Ne confirmez que s\'ils correspondent.</string>
+    <string name="security_confirm_match">Les codes correspondent</string>
+    <string name="security_decline_secure">Les codes diffèrent</string>
+    <string name="secure_connection_title">Connexion chiffrée sécurisée</string>
+    <string name="secure_connection_desc">Avant tout envoi de fichier, les deux appareils créent une session chiffrée et affichent un code de vérification à comparer.</string>
     <string name="incoming_transfer_prompt">Demande de transfert entrante</string>
     <string name="incoming_transfer_from">%1$s souhaite envoyer :\n\"%2$s\" (%3$s)</string>
     <string name="accept">Accepter</string>
@@ -114,6 +118,7 @@
     <string name="transfer_speed">Vitesse : %1$s</string>
     <string name="eta_remaining">Temps restant : %1$s</string>
     <string name="status_in_progress">Transfert en cours…</string>
+    <string name="status_connecting">Connexion sécurisée…</string>
     <string name="status_paused">Transfert en pause</string>
     <string name="status_completed">Transfert terminé avec succès !</string>
     <string name="status_failed">Échec du transfert</string>
@@ -228,7 +233,7 @@
     <string name="privacy_connectivity_title">Utilisation du Wi-Fi Direct et du Bluetooth</string>
     <string name="privacy_connectivity_body">L\\\'application ne demande les autorisations d\\\'appareils à proximité que pour détecter les appareils physiquement proches de vous et s\\\'y connecter. Wi-Fi Direct et Bluetooth sont des transports distincts : le Bluetooth n\\\'est qu\\\'un secours lorsque le Wi-Fi Direct est indisponible. L\\\'application ne recherche ni ne communique avec aucun appareil via internet.</string>
     <string name="privacy_security_title">Sécurité des transferts de fichiers</string>
-    <string name="privacy_security_body">Chaque fichier transféré est vérifié par une somme de contrôle SHA-256 afin de détecter toute corruption et de confirmer que le transfert s\\\'est achevé intact. Les transferts passent par une connexion locale directe entre les appareils appairés et aucun contenu de fichier n\\\'est envoyé via internet. Les données transférées ne sont pas chiffrées par l\\\'application pendant le transfert ; la connexion est limitée au lien local entre vos appareils. Une étape d\\\'appairage (code QR ou code PIN) confirme que vous avez l\\\'intention de vous connecter à l\\\'appareil à proximité en question.</string>
+    <string name="privacy_security_body">Avant tout envoi de fichier, les deux appareils créent une session sécurisée à l\'aide de clés elliptiques éphémères et du chiffrement authentifié AES-256-GCM. Les noms de fichiers, les métadonnées et le contenu sont chiffrés pendant le transfert, et chaque appareil affiche un court code de vérification que vous devez confirmer comme identique sur les deux écrans pour vous protéger des attaques de l\'homme du milieu. Chaque fichier transféré est également vérifié par une somme de contrôle SHA-256 (contrôle d\'intégrité, et non un chiffrement) pour confirmer que le transfert s\'est achevé intact. Les fichiers restent sur les appareils participants : aucun service de transfert cloud ni serveur de fichiers externe n\'est impliqué, et l\'application ne téléverse pas les fichiers.</string>
     <string name="privacy_permissions_title">Explication des autorisations</string>
     <string name="privacy_permissions_body">Les appareils Wi-Fi à proximité (ou la localisation sur les versions plus anciennes) servent à la détection des appareils. Les autorisations Bluetooth activent le transport de secours. L\\\'autorisation de notification permet des notifications locales sur l\\\'état des transferts. Chaque autorisation n\\\'est demandée que si votre version d\\\'Android l\\\'exige, et vous pouvez les consulter ou les révoquer à tout moment dans les paramètres Android.</string>
     <string name="privacy_sharing_title">Partage des données</string>

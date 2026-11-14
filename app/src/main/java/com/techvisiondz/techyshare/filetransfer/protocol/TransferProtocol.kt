@@ -22,6 +22,7 @@ object TransferProtocol {
     const val MSG_TRANSFER_ACK: Byte = 6
     const val MSG_TRANSFER_CANCEL: Byte = 7
     const val MSG_TRANSFER_ERROR: Byte = 8
+    const val MSG_TRANSFER_END: Byte = 9
     const val MSG_BATCH_OFFER: Byte = 10
     const val MSG_BATCH_FILE_HEADER: Byte = 11
     const val MSG_BATCH_ACK: Byte = 12

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,6 +29,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,11 +47,55 @@ fun TransferScreen(
     onTogglePause: () -> Unit,
     onCancelTransfer: () -> Unit,
     onDoneClick: () -> Unit,
+    onConfirmSecurity: (String) -> Unit,
+    onDeclineSecurity: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val currentFileName = uiState.currentFile?.name ?: "Selected Files"
     val isCompleted = uiState.status == TransferStatus.COMPLETED
     val isFailed = uiState.status == TransferStatus.FAILED || uiState.status == TransferStatus.CANCELLED
+
+    // Security verification gate: the secure session is not trusted until the
+    // user explicitly confirms the SAS code matches the peer device. The
+    // dialog cannot be dismissed by tapping outside — an explicit choice is
+    // required so verification cannot be skipped accidentally.
+    uiState.securityPrompt?.let { prompt ->
+        AlertDialog(
+            onDismissRequest = {},
+            title = {
+                Text(
+                    text = stringResource(R.string.security_verify_title),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.security_verify_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = prompt.sasCode,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = { onConfirmSecurity(prompt.id) }) {
+                    Text(text = stringResource(R.string.security_confirm_match))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onDeclineSecurity(prompt.id) }) {
+                    Text(text = stringResource(R.string.security_decline_secure))
+                }
+            }
+        )
+    }
 
     Column(
         modifier = modifier
@@ -125,6 +171,7 @@ fun TransferScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             val statusText = when (uiState.status) {
+                TransferStatus.CONNECTING -> stringResource(R.string.status_connecting)
                 TransferStatus.IN_PROGRESS -> if (uiState.isPaused) stringResource(R.string.status_paused) else stringResource(R.string.status_in_progress)
                 TransferStatus.COMPLETED -> stringResource(R.string.status_completed)
                 TransferStatus.FAILED -> stringResource(R.string.status_failed)

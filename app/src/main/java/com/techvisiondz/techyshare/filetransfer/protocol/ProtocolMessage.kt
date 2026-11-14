@@ -59,4 +59,12 @@ sealed interface ProtocolMessage {
         val isSuccess: Boolean,
         val message: String = "OK"
     ) : ProtocolMessage
+
+    /**
+     * Sent by the initiator after the last file chunk to signal that all file
+     * data has been transmitted and the receiver should finalize and ACK.
+     */
+    data class TransferEnd(
+        override val sessionId: String
+    ) : ProtocolMessage
 }

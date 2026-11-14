@@ -1,6 +1,5 @@
 package com.techvisiondz.techyshare.presentation.receive
 
-import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.techvisiondz.techyshare.connectivity.ConnectivityManager
@@ -8,26 +7,20 @@ import com.techvisiondz.techyshare.connectivity.transport.WifiDirectTransport
 import com.techvisiondz.techyshare.domain.model.ConnectionType
 import com.techvisiondz.techyshare.domain.model.PeerDevice
 import com.techvisiondz.techyshare.domain.repository.SettingsRepository
+import com.techvisiondz.techyshare.filetransfer.engine.PendingHandshake
 import com.techvisiondz.techyshare.filetransfer.engine.RealFileTransferEngine
 import com.techvisiondz.techyshare.filetransfer.protocol.TransferProtocol
-import com.techvisiondz.techyshare.security.PairingPayload
-import com.techvisiondz.techyshare.security.PinPairingManager
-import com.techvisiondz.techyshare.security.QrCodeGenerator
-import com.techvisiondz.techyshare.security.SecurePairingCrypto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Base64
-import java.util.UUID
 
 data class ReceiveUiState(
     val isReceivingActive: Boolean = true,
     val deviceName: String = "TechyShare_Device",
-    val pinCode: String = "8492",
-    val qrBitmap: Bitmap? = null,
+    val securityPrompt: PendingHandshake? = null,
     val incomingRequest: PeerDevice? = null,
     val incomingFileName: String = "",
     val incomingFileSize: Long = 0L
@@ -40,16 +33,13 @@ class ReceiveViewModel(
 ) : ViewModel() {
 
     private val _isReceivingActive = MutableStateFlow(true)
-    private val pinManager = PinPairingManager()
-
-    private val keyPair = SecurePairingCrypto.generateKeyPair()
-    private val pinCode = pinManager.generatePin()
 
     val uiState: StateFlow<ReceiveUiState> = combine(
         _isReceivingActive,
         settingsRepository.getSettings(),
-        fileTransferEngine.pendingIncomingOffer
-    ) { active, settings, pendingOffer ->
+        fileTransferEngine.pendingIncomingOffer,
+        fileTransferEngine.pendingHandshakes
+    ) { active, settings, pendingOffer, handshakes ->
         val senderPeer = if (pendingOffer != null) {
             PeerDevice(
                 id = pendingOffer.offer.sessionId,
@@ -59,23 +49,10 @@ class ReceiveViewModel(
             )
         } else null
 
-        val nonce = SecurePairingCrypto.generateNonce()
-        val payload = PairingPayload(
-            sessionId = pendingOffer?.offer?.sessionId ?: UUID.randomUUID().toString(),
-            deviceName = settings.deviceName,
-            address = "192.168.49.1",
-            transport = "WIFI_DIRECT",
-            publicKeyBase64 = SecurePairingCrypto.publicKeyToBase64(keyPair.public),
-            nonceBase64 = Base64.getEncoder().encodeToString(nonce),
-            expiresAt = System.currentTimeMillis() + 300_000L
-        )
-        val qrBitmap = QrCodeGenerator.createQrBitmap(payload.serialize())
-
         ReceiveUiState(
             isReceivingActive = active,
             deviceName = settings.deviceName,
-            pinCode = pinCode,
-            qrBitmap = qrBitmap,
+            securityPrompt = handshakes.firstOrNull { it.isIncoming },
             incomingRequest = senderPeer,
             incomingFileName = pendingOffer?.offer?.fileName ?: "",
             incomingFileSize = pendingOffer?.offer?.fileSize ?: 0L
@@ -124,5 +101,9 @@ class ReceiveViewModel(
         viewModelScope.launch {
             fileTransferEngine.declineIncomingTransfer()
         }
+    }
+
+    fun respondToSecurityPrompt(handshakeId: String, approved: Boolean) {
+        fileTransferEngine.respondToHandshake(handshakeId, approved)
     }
 }

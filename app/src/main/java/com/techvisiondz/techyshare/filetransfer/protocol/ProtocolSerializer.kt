@@ -1,5 +1,7 @@
 package com.techvisiondz.techyshare.filetransfer.protocol
 
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.IOException
@@ -24,15 +26,57 @@ object ProtocolSerializer {
         return dis.readByte()
     }
 
+    // ------------------------------------------------------------------
+    // Body-only codec used inside encrypted SecureChannel frames. The frame
+    // type byte carries the message type, so bodies contain only fields.
+    // ------------------------------------------------------------------
+
+    fun encodeBody(message: ProtocolMessage): ByteArray {
+        val baos = ByteArrayOutputStream()
+        val dos = DataOutputStream(baos)
+        when (message) {
+            is ProtocolMessage.TransferOffer -> writeTransferOfferBody(dos, message)
+            is ProtocolMessage.TransferAccept -> writeTransferAcceptBody(dos, message)
+            is ProtocolMessage.TransferDecline -> writeTransferDeclineBody(dos, message)
+            is ProtocolMessage.FileHeader -> writeFileHeaderBody(dos, message)
+            is ProtocolMessage.TransferAck -> writeTransferAckBody(dos, message)
+            is ProtocolMessage.TransferEnd -> writeTransferEndBody(dos, message)
+            else -> throw IOException("Message type cannot be sent inside a secure frame")
+        }
+        dos.flush()
+        return baos.toByteArray()
+    }
+
+    fun decodeBody(msgType: Byte, bytes: ByteArray): ProtocolMessage {
+        val dis = DataInputStream(ByteArrayInputStream(bytes))
+        return when (msgType) {
+            TransferProtocol.MSG_TRANSFER_OFFER -> readTransferOffer(dis)
+            TransferProtocol.MSG_TRANSFER_ACCEPT -> readTransferAccept(dis)
+            TransferProtocol.MSG_TRANSFER_DECLINE -> readTransferDecline(dis)
+            TransferProtocol.MSG_FILE_HEADER -> readFileHeader(dis)
+            TransferProtocol.MSG_TRANSFER_ACK -> readTransferAck(dis)
+            TransferProtocol.MSG_TRANSFER_END -> readTransferEnd(dis)
+            else -> throw IOException("Unknown secure message type: $msgType")
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Legacy plaintext header + body writers (kept for compatibility/tests).
+    // ------------------------------------------------------------------
+
     fun writeTransferOffer(dos: DataOutputStream, offer: ProtocolMessage.TransferOffer) {
         writeHeader(dos, TransferProtocol.MSG_TRANSFER_OFFER)
+        writeTransferOfferBody(dos, offer)
+        dos.flush()
+    }
+
+    private fun writeTransferOfferBody(dos: DataOutputStream, offer: ProtocolMessage.TransferOffer) {
         dos.writeUTF(offer.sessionId)
         dos.writeUTF(offer.senderDeviceName)
         dos.writeUTF(offer.fileName)
         dos.writeLong(offer.fileSize)
         dos.writeUTF(offer.mimeType)
         dos.writeUTF(offer.checksumSha256)
-        dos.flush()
     }
 
     fun readTransferOffer(dis: DataInputStream, sessionIdOverride: String? = null): ProtocolMessage.TransferOffer {
@@ -47,8 +91,12 @@ object ProtocolSerializer {
 
     fun writeTransferAccept(dos: DataOutputStream, accept: ProtocolMessage.TransferAccept) {
         writeHeader(dos, TransferProtocol.MSG_TRANSFER_ACCEPT)
-        dos.writeUTF(accept.sessionId)
+        writeTransferAcceptBody(dos, accept)
         dos.flush()
+    }
+
+    private fun writeTransferAcceptBody(dos: DataOutputStream, accept: ProtocolMessage.TransferAccept) {
+        dos.writeUTF(accept.sessionId)
     }
 
     fun readTransferAccept(dis: DataInputStream): ProtocolMessage.TransferAccept {
@@ -58,9 +106,13 @@ object ProtocolSerializer {
 
     fun writeTransferDecline(dos: DataOutputStream, decline: ProtocolMessage.TransferDecline) {
         writeHeader(dos, TransferProtocol.MSG_TRANSFER_DECLINE)
+        writeTransferDeclineBody(dos, decline)
+        dos.flush()
+    }
+
+    private fun writeTransferDeclineBody(dos: DataOutputStream, decline: ProtocolMessage.TransferDecline) {
         dos.writeUTF(decline.sessionId)
         dos.writeUTF(decline.reason)
-        dos.flush()
     }
 
     fun readTransferDecline(dis: DataInputStream): ProtocolMessage.TransferDecline {
@@ -71,10 +123,14 @@ object ProtocolSerializer {
 
     fun writeTransferAck(dos: DataOutputStream, ack: ProtocolMessage.TransferAck) {
         writeHeader(dos, TransferProtocol.MSG_TRANSFER_ACK)
+        writeTransferAckBody(dos, ack)
+        dos.flush()
+    }
+
+    private fun writeTransferAckBody(dos: DataOutputStream, ack: ProtocolMessage.TransferAck) {
         dos.writeUTF(ack.sessionId)
         dos.writeBoolean(ack.isSuccess)
         dos.writeUTF(ack.message)
-        dos.flush()
     }
 
     fun readTransferAck(dis: DataInputStream): ProtocolMessage.TransferAck {
@@ -84,14 +140,33 @@ object ProtocolSerializer {
         return ProtocolMessage.TransferAck(sessionId, isSuccess, message)
     }
 
+    fun writeTransferEnd(dos: DataOutputStream, end: ProtocolMessage.TransferEnd) {
+        writeHeader(dos, TransferProtocol.MSG_TRANSFER_END)
+        writeTransferEndBody(dos, end)
+        dos.flush()
+    }
+
+    private fun writeTransferEndBody(dos: DataOutputStream, end: ProtocolMessage.TransferEnd) {
+        dos.writeUTF(end.sessionId)
+    }
+
+    fun readTransferEnd(dis: DataInputStream): ProtocolMessage.TransferEnd {
+        val sessionId = dis.readUTF()
+        return ProtocolMessage.TransferEnd(sessionId)
+    }
+
     fun writeFileHeader(dos: DataOutputStream, header: ProtocolMessage.FileHeader) {
         writeHeader(dos, TransferProtocol.MSG_FILE_HEADER)
+        writeFileHeaderBody(dos, header)
+        dos.flush()
+    }
+
+    private fun writeFileHeaderBody(dos: DataOutputStream, header: ProtocolMessage.FileHeader) {
         dos.writeUTF(header.sessionId)
         dos.writeUTF(header.fileName)
         dos.writeLong(header.fileSize)
         dos.writeUTF(header.mimeType)
         dos.writeUTF(header.checksumSha256)
-        dos.flush()
     }
 
     fun readFileHeader(dis: DataInputStream): ProtocolMessage.FileHeader {
