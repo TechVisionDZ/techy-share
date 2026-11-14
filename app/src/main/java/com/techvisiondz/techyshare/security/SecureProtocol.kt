@@ -40,4 +40,20 @@ object SecureProtocol {
     const val MAX_FRAME_LENGTH: Int = HEADER_OVERHEAD + MAX_FRAME_PAYLOAD + TAG_LENGTH
 
     const val HANDSHAKE_USER_TIMEOUT_MS: Long = 120_000L
+
+    /**
+     * Absolute deadline for the whole handshake, including user SAS
+     * confirmation. Must exceed [HANDSHAKE_USER_TIMEOUT_MS] plus margin for
+     * the HELLO exchange and confirmation-token round trip.
+     */
+    const val HANDSHAKE_DEADLINE_MS: Long = 180_000L
+
+    /**
+     * Maximum silence tolerated on an established channel before it is
+     * closed. Covers both transports: TCP reads can also block indefinitely
+     * once soTimeout is cleared, and RFCOMM has no timeout at all. Generous
+     * enough to cover slow links and large-file digest pre-passes, short
+     * enough to detect a dead peer.
+     */
+    const val IDLE_TIMEOUT_MS: Long = 300_000L
 }

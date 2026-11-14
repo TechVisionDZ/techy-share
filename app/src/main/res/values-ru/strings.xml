@@ -66,6 +66,7 @@
     <string name="error_wifi_unsupported">Wi-Fi Direct не поддерживается на этом устройстве.</string>
     <string name="error_location_disabled">Службы геолокации выключены. Включите геолокацию, чтобы находить устройства поблизости.</string>
     <string name="error_permission_missing">Отсутствуют разрешения, необходимые для поиска устройств через Wi-Fi Direct.</string>
+    <string name="error_connection_timeout">Время ожидания соединения истекло. Повторите попытку.</string>
     <string name="error_discovery_failed">Не удалось выполнить поиск устройств (%1$s).</string>
     <string name="error_connection_failed_msg">Не удалось подключиться к %1$s.</string>
     <string name="error_connection_lost">Соединение с %1$s потеряно.</string>

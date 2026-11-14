@@ -66,6 +66,7 @@
     <string name="error_wifi_unsupported">خدمة واي فاي المباشر غير مدعومة على هذا الجهاز.</string>
     <string name="error_location_disabled">خدمات الموقع معطلة. فعّل الموقع لاكتشاف الأجهزة القريبة.</string>
     <string name="error_permission_missing">الأذونات المطلوبة لاكتشاف واي فاي المباشر مفقودة.</string>
+    <string name="error_connection_timeout">انتهت مهلة الاتصال. حاول مرة أخرى.</string>
     <string name="error_discovery_failed">فشل البحث عن الأجهزة (%1$s).</string>
     <string name="error_connection_failed_msg">فشل الاتصال بالجهاز %1$s.</string>
     <string name="error_connection_lost">انقطع الاتصال بالجهاز %1$s.</string>

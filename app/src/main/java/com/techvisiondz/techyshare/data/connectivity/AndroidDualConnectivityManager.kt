@@ -15,6 +15,8 @@ import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.techvisiondz.techyshare.R
 import com.techvisiondz.techyshare.connectivity.ConnectivityManager
@@ -35,6 +37,7 @@ class AndroidDualConnectivityManager(
 
     companion object {
         private const val TAG = "TechyShare_Connectivity"
+        private const val CONNECT_TIMEOUT_MS = 30_000L
     }
 
     private val wifiP2pManager: WifiP2pManager? =
@@ -45,6 +48,27 @@ class AndroidDualConnectivityManager(
     private val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
 
     private var isReceiverRegistered = false
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** MAC of the peer a Wi-Fi Direct connect() attempt targets, if any. */
+    private var pendingConnectMac: String? = null
+
+    /** Fails a connect attempt that neither succeeds nor reports failure. */
+    private val connectTimeoutRunnable = Runnable {
+        if (_state.value.status is ConnectionStatus.Connecting) {
+            Log.w(TAG, "Wi-Fi Direct connect timed out for $pendingConnectMac")
+            pendingConnectMac = null
+            _state.update {
+                it.copy(
+                    status = ConnectionStatus.Error(
+                        "Wi-Fi Direct connection timed out",
+                        R.string.error_connection_timeout
+                    )
+                )
+            }
+        }
+    }
 
     private val _state = MutableStateFlow(ConnectivityState())
     override val state: StateFlow<ConnectivityState> = _state.asStateFlow()
@@ -223,6 +247,8 @@ class AndroidDualConnectivityManager(
     }
 
     fun unregisterReceiver() {
+        mainHandler.removeCallbacks(connectTimeoutRunnable)
+        pendingConnectMac = null
         if (isReceiverRegistered) {
             try {
                 context.unregisterReceiver(dualReceiver)
@@ -428,6 +454,11 @@ class AndroidDualConnectivityManager(
                 wps.setup = WpsInfo.PBC
             }
             _state.update { it.copy(status = ConnectionStatus.Connecting(peer.name), activeTransport = ConnectionType.WIFI_DIRECT) }
+            pendingConnectMac = peer.address
+            // connect() callbacks are not guaranteed; without a deadline a
+            // vanished peer would leave the UI stuck in "Connecting".
+            mainHandler.removeCallbacks(connectTimeoutRunnable)
+            mainHandler.postDelayed(connectTimeoutRunnable, CONNECT_TIMEOUT_MS)
             wifiP2pManager.connect(channel, config, object : WifiP2pManager.ActionListener {
                 override fun onSuccess() {
                     Log.i(TAG, "wifiP2pManager.connect onSuccess submitted for ${peer.name}")
@@ -436,6 +467,8 @@ class AndroidDualConnectivityManager(
                 override fun onFailure(reasonCode: Int) {
                     val errorMsg = mapP2pReasonToText(reasonCode)
                     Log.e(TAG, "wifiP2pManager.connect onFailure: code=$reasonCode ($errorMsg)")
+                    pendingConnectMac = null
+                    mainHandler.removeCallbacks(connectTimeoutRunnable)
                     _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct connection to ${peer.name} failed: $errorMsg")) }
                 }
             })
@@ -444,6 +477,8 @@ class AndroidDualConnectivityManager(
 
     override suspend fun disconnect() {
         Log.i(TAG, "disconnect invoked")
+        pendingConnectMac = null
+        mainHandler.removeCallbacks(connectTimeoutRunnable)
         if (wifiP2pManager != null && channel != null) {
             wifiP2pManager.removeGroup(channel, object : WifiP2pManager.ActionListener {
                 override fun onSuccess() {
@@ -473,7 +508,17 @@ class AndroidDualConnectivityManager(
         val isGroupOwner = info.isGroupOwner
         Log.i(TAG, "Wi-Fi Connection Info Available: isGroupOwner=$isGroupOwner, groupOwnerAddress=$groupOwnerIp")
 
-        val connectedPeer = _state.value.discoveredPeers.firstOrNull { it.connectionType == ConnectionType.WIFI_DIRECT && it.isAvailable }
+        // Prefer the peer we actually dialed; fall back to any available
+        // Wi-Fi peer for inbound/group-owner-initiated connections.
+        val dialedMac = pendingConnectMac
+        pendingConnectMac = null
+        mainHandler.removeCallbacks(connectTimeoutRunnable)
+        val wifiPeersAvailable = _state.value.discoveredPeers.filter {
+            it.connectionType == ConnectionType.WIFI_DIRECT && it.isAvailable
+        }
+        val connectedPeer = wifiPeersAvailable.firstOrNull {
+            dialedMac != null && (it.address == dialedMac || it.id == dialedMac)
+        } ?: wifiPeersAvailable.firstOrNull()
             ?: PeerDevice(
                 id = "wifi_connected",
                 name = if (isGroupOwner) "Connected Client Device" else "Group Owner ($groupOwnerIp)",

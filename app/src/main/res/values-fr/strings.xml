@@ -66,6 +66,7 @@
     <string name="error_wifi_unsupported">Wi-Fi Direct n\'est pas pris en charge sur cet appareil.</string>
     <string name="error_location_disabled">Les services de localisation sont désactivés. Activez la localisation pour détecter les appareils à proximité.</string>
     <string name="error_permission_missing">Les autorisations nécessaires à la détection Wi-Fi Direct sont absentes.</string>
+    <string name="error_connection_timeout">La connexion a expiré. Veuillez réessayer.</string>
     <string name="error_discovery_failed">Échec de la détection d\'appareils (%1$s).</string>
     <string name="error_connection_failed_msg">Échec de la connexion à %1$s.</string>
     <string name="error_connection_lost">La connexion à %1$s a été perdue.</string>

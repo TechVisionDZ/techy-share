@@ -7,6 +7,10 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.SecureRandom
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import javax.crypto.spec.SecretKeySpec
 
 /**
@@ -35,7 +39,9 @@ class SecureChannel private constructor(
     val sessionId: String,
     private val sendKey: SecretKeySpec,
     private val recvKey: SecretKeySpec,
-    private val secureRandom: SecureRandom
+    private val secureRandom: SecureRandom,
+    private val handshakeDeadlineMs: Long,
+    private val idleTimeoutMs: Long
 ) {
 
     /** One authenticated, decrypted protocol message. */
@@ -55,7 +61,59 @@ class SecureChannel private constructor(
     @Volatile
     private var closed = false
 
+    @Volatile
+    private var handshakeComplete = false
+
+    @Volatile
+    private var lastActivityMs = System.currentTimeMillis()
+
+    private val handshakeStartMs = System.currentTimeMillis()
+    private var watchdogFuture: ScheduledFuture<*>? = null
+
     val isClosed: Boolean get() = closed
+
+    /**
+     * Starts the liveness watchdog. Until the handshake completes, an absolute
+     * deadline applies (covers peers that connect but never speak, including
+     * RFCOMM sockets which have no soTimeout). Afterwards the channel is closed
+     * if no frame activity is observed within [idleTimeoutMs]. Closing the
+     * streams unblocks any pending read/write on either transport.
+     */
+    private fun startWatchdog() {
+        watchdogFuture = watchdogExecutor.scheduleWithFixedDelay(
+            {
+                try {
+                    watchdogTick()
+                } catch (_: Exception) {}
+            },
+            WATCHDOG_INTERVAL_MS,
+            WATCHDOG_INTERVAL_MS,
+            TimeUnit.MILLISECONDS
+        )
+    }
+
+    private fun watchdogTick() {
+        if (closed) {
+            watchdogFuture?.cancel(false)
+            return
+        }
+        val now = System.currentTimeMillis()
+        val expired = if (!handshakeComplete) {
+            now - handshakeStartMs > handshakeDeadlineMs
+        } else {
+            now - lastActivityMs > idleTimeoutMs
+        }
+        if (expired) {
+            closed = true
+            try { input.close() } catch (_: Exception) {}
+            try { output.close() } catch (_: Exception) {}
+        }
+    }
+
+    private fun markHandshakeComplete() {
+        handshakeComplete = true
+        lastActivityMs = System.currentTimeMillis()
+    }
 
     // ------------------------------------------------------------------
     // Public API (post-handshake)
@@ -89,6 +147,7 @@ class SecureChannel private constructor(
             closed = true
             throw SecureException.transport("Failed to write secure frame", e)
         }
+        lastActivityMs = System.currentTimeMillis()
     }
 
     /**
@@ -149,12 +208,14 @@ class SecureChannel private constructor(
             throw SecureException.authTag("Frame authentication failed", e)
         }
         recvSeq++
+        lastActivityMs = System.currentTimeMillis()
         return Frame(type, plain)
     }
 
     fun close() {
         if (!closed) {
             closed = true
+            watchdogFuture?.cancel(false)
             try { input.close() } catch (_: Exception) {}
             try { output.close() } catch (_: Exception) {}
         }
@@ -165,16 +226,79 @@ class SecureChannel private constructor(
     // ------------------------------------------------------------------
 
     companion object {
+        private const val WATCHDOG_INTERVAL_MS = 500L
+
+        private val watchdogExecutor = Executors.newSingleThreadScheduledExecutor { runnable ->
+            Thread(runnable, "secure-channel-watchdog").apply { isDaemon = true }
+        }
+
+        /**
+         * Closes [input]/[output] if the handshake does not finish within
+         * [deadlineMs]. This covers the window before the [SecureChannel]
+         * object exists (HELLO exchange), which RFCOMM sockets cannot time
+         * out on their own. Returns a stopper that must be invoked once the
+         * channel's own watchdog takes over.
+         */
+        private fun startHandshakeDeadlineWatchdog(
+            input: InputStream,
+            output: OutputStream,
+            deadlineMs: Long
+        ): () -> Unit {
+            val startMs = System.currentTimeMillis()
+            val ref = AtomicReference<ScheduledFuture<*>>()
+            val future = watchdogExecutor.scheduleWithFixedDelay(
+                {
+                    if (System.currentTimeMillis() - startMs > deadlineMs) {
+                        try { input.close() } catch (_: Exception) {}
+                        try { output.close() } catch (_: Exception) {}
+                        ref.get()?.cancel(false)
+                    }
+                },
+                WATCHDOG_INTERVAL_MS,
+                WATCHDOG_INTERVAL_MS,
+                TimeUnit.MILLISECONDS
+            )
+            ref.set(future)
+            return { future.cancel(false) }
+        }
+
         /**
          * Runs the initiator side of the handshake. [confirm] is invoked with
          * the SAS code and must return true only after explicit user
          * verification; returning false aborts the handshake.
+         *
+         * [handshakeDeadlineMs] bounds the entire handshake (including user
+         * confirmation); [idleTimeoutMs] closes the channel if no frame
+         * activity is observed after establishment.
          */
         suspend fun initiator(
             input: InputStream,
             output: OutputStream,
             sessionId: String,
+            handshakeDeadlineMs: Long = SecureProtocol.HANDSHAKE_DEADLINE_MS,
+            idleTimeoutMs: Long = SecureProtocol.IDLE_TIMEOUT_MS,
             confirm: suspend (sasCode: String) -> Boolean
+        ): SecureChannel {
+            val stopDeadlineWatchdog = startHandshakeDeadlineWatchdog(
+                input, output, handshakeDeadlineMs
+            )
+            try {
+                return initiatorHandshake(
+                    input, output, sessionId, confirm,
+                    handshakeDeadlineMs, idleTimeoutMs
+                )
+            } finally {
+                stopDeadlineWatchdog()
+            }
+        }
+
+        private suspend fun initiatorHandshake(
+            input: InputStream,
+            output: OutputStream,
+            sessionId: String,
+            confirm: suspend (sasCode: String) -> Boolean,
+            handshakeDeadlineMs: Long,
+            idleTimeoutMs: Long
         ): SecureChannel {
             val dis = DataInputStream(input)
             val dos = DataOutputStream(output)
@@ -219,9 +343,13 @@ class SecureChannel private constructor(
                 sessionId,
                 keys.initiatorToResponder,
                 keys.responderToInitiator,
-                SecureRandom()
+                SecureRandom(),
+                handshakeDeadlineMs,
+                idleTimeoutMs
             )
+            channel.startWatchdog()
             channel.exchangeConfirmation(keys.confirmToken)
+            channel.markHandshakeComplete()
             return channel
         }
 
@@ -232,7 +360,29 @@ class SecureChannel private constructor(
         suspend fun responder(
             input: InputStream,
             output: OutputStream,
+            handshakeDeadlineMs: Long = SecureProtocol.HANDSHAKE_DEADLINE_MS,
+            idleTimeoutMs: Long = SecureProtocol.IDLE_TIMEOUT_MS,
             confirm: suspend (sasCode: String) -> Boolean
+        ): SecureChannel {
+            val stopDeadlineWatchdog = startHandshakeDeadlineWatchdog(
+                input, output, handshakeDeadlineMs
+            )
+            try {
+                return responderHandshake(
+                    input, output, confirm,
+                    handshakeDeadlineMs, idleTimeoutMs
+                )
+            } finally {
+                stopDeadlineWatchdog()
+            }
+        }
+
+        private suspend fun responderHandshake(
+            input: InputStream,
+            output: OutputStream,
+            confirm: suspend (sasCode: String) -> Boolean,
+            handshakeDeadlineMs: Long,
+            idleTimeoutMs: Long
         ): SecureChannel {
             val dis = DataInputStream(input)
             val dos = DataOutputStream(output)
@@ -274,9 +424,13 @@ class SecureChannel private constructor(
                 hello.sessionId,
                 keys.responderToInitiator,
                 keys.initiatorToResponder,
-                SecureRandom()
+                SecureRandom(),
+                handshakeDeadlineMs,
+                idleTimeoutMs
             )
+            channel.startWatchdog()
             channel.exchangeConfirmation(keys.confirmToken)
+            channel.markHandshakeComplete()
             return channel
         }
 

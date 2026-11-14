@@ -30,7 +30,12 @@ class MainActivity : ComponentActivity() {
     private val connectivityManager by lazy { AndroidDualConnectivityManager(applicationContext) }
     private val historyRepository by lazy { SqliteTransferHistoryRepository(applicationContext) }
     private val settingsRepository by lazy { SharedPreferencesSettingsRepository(applicationContext) }
-    private val fileTransferEngine by lazy { RealFileTransferEngine(applicationContext, historyRepository, settingsRepository) }
+    // Process-scoped singleton so in-flight transfers, the listening
+    // sockets and pending handshakes survive Activity recreation
+    // (rotation, locale change, process-backed configuration changes).
+    private val fileTransferEngine by lazy {
+        RealFileTransferEngine.getInstance(applicationContext, historyRepository, settingsRepository)
+    }
 
     private val homeViewModel by lazy { HomeViewModel(connectivityManager, historyRepository) }
     private val sendViewModel by lazy { SendViewModel() }
@@ -78,7 +83,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        // The engine is process-scoped: stopping its listeners here would
+        // kill receiving for the next Activity instance and orphan active
+        // transfers. The engine manages its own lifecycle; the OS reclaims
+        // everything on process death.
         connectivityManager.unregisterReceiver()
-        fileTransferEngine.stopServer()
     }
 }

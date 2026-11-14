@@ -66,6 +66,7 @@
     <string name="error_wifi_unsupported">Wi-Fi Direct is not supported on this device.</string>
     <string name="error_location_disabled">Location services are off. Turn on location to discover nearby devices.</string>
     <string name="error_permission_missing">Permissions required for Wi-Fi Direct discovery are missing.</string>
+    <string name="error_connection_timeout">Connection timed out. Please try again.</string>
     <string name="error_discovery_failed">Peer discovery failed (%1$s).</string>
     <string name="error_connection_failed_msg">Connection to %1$s failed.</string>
     <string name="error_connection_lost">Connection to %1$s was lost.</string>
