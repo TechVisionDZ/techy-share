@@ -8,9 +8,12 @@ import com.techvisiondz.techyshare.domain.model.ConnectionType
 import com.techvisiondz.techyshare.domain.model.TransferRecord
 import com.techvisiondz.techyshare.domain.model.TransferStatus
 import com.techvisiondz.techyshare.domain.repository.TransferHistoryRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import kotlin.concurrent.thread
 
 class SqliteTransferHistoryRepository(context: Context) : TransferHistoryRepository, SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
@@ -18,7 +21,8 @@ class SqliteTransferHistoryRepository(context: Context) : TransferHistoryReposit
     private val _history = MutableStateFlow<List<TransferRecord>>(emptyList())
 
     init {
-        reloadHistory()
+        // Initial load touches disk; never run it on the main thread.
+        thread(isDaemon = true, name = "history-db-init") { reloadHistory() }
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -45,7 +49,7 @@ class SqliteTransferHistoryRepository(context: Context) : TransferHistoryReposit
 
     override fun getHistory(): Flow<List<TransferRecord>> = _history.asStateFlow()
 
-    override suspend fun addRecord(record: TransferRecord) {
+    override suspend fun addRecord(record: TransferRecord) = withContext(Dispatchers.IO) {
         val db = dbHelper.writableDatabase
         val values = ContentValues().apply {
             put("id", record.id)
@@ -61,13 +65,13 @@ class SqliteTransferHistoryRepository(context: Context) : TransferHistoryReposit
         reloadHistory()
     }
 
-    override suspend fun clearHistory() {
+    override suspend fun clearHistory() = withContext(Dispatchers.IO) {
         val db = dbHelper.writableDatabase
         db.delete(TABLE_NAME, null, null)
         reloadHistory()
     }
 
-    override suspend fun deleteRecord(id: String) {
+    override suspend fun deleteRecord(id: String) = withContext(Dispatchers.IO) {
         val db = dbHelper.writableDatabase
         db.delete(TABLE_NAME, "id = ?", arrayOf(id))
         reloadHistory()

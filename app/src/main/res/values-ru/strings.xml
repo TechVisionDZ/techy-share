@@ -115,17 +115,15 @@
     <!-- Transfer Screen -->
     <string name="transfer_title">Передача файлов</string>
     <string name="transferring_file">Передача %1$s</string>
+    <string name="transfer_target">Целевое устройство передачи</string>
     <string name="transfer_progress">%1$s из %2$s (%3$d%%)</string>
     <string name="transfer_speed">Скорость: %1$s</string>
     <string name="eta_remaining">Осталось: %1$s</string>
     <string name="status_in_progress">Идёт передача…</string>
     <string name="status_connecting">Защищённое подключение…</string>
-    <string name="status_paused">Передача приостановлена</string>
     <string name="status_completed">Передача успешно завершена!</string>
     <string name="status_failed">Передача не удалась</string>
     <string name="status_cancelled">Передача отменена</string>
-    <string name="btn_pause">Пауза</string>
-    <string name="btn_resume">Продолжить</string>
     <string name="btn_cancel">Отмена</string>
     <string name="btn_done">Готово</string>
 

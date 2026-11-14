@@ -115,17 +115,15 @@
     <!-- Transfer Screen -->
     <string name="transfer_title">Transfert de fichiers</string>
     <string name="transferring_file">Transfert de %1$s</string>
+    <string name="transfer_target">Cible du transfert</string>
     <string name="transfer_progress">%1$s sur %2$s (%3$d%%)</string>
     <string name="transfer_speed">Vitesse : %1$s</string>
     <string name="eta_remaining">Temps restant : %1$s</string>
     <string name="status_in_progress">Transfert en cours…</string>
     <string name="status_connecting">Connexion sécurisée…</string>
-    <string name="status_paused">Transfert en pause</string>
     <string name="status_completed">Transfert terminé avec succès !</string>
     <string name="status_failed">Échec du transfert</string>
     <string name="status_cancelled">Transfert annulé</string>
-    <string name="btn_pause">Pause</string>
-    <string name="btn_resume">Reprendre</string>
     <string name="btn_cancel">Annuler</string>
     <string name="btn_done">Terminé</string>
 

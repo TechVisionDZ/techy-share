@@ -182,7 +182,6 @@ fun AppNavigation(
                 composable(NavRoutes.Transfer.route) {
                     TransferScreen(
                         uiState = transferUiState,
-                        onTogglePause = { transferViewModel.togglePause() },
                         onCancelTransfer = { transferViewModel.cancelTransfer() },
                         onConfirmSecurity = { id ->
                             transferViewModel.respondToSecurityPrompt(id, approved = true)

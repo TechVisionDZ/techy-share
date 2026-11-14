@@ -18,8 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.InsertDriveFile
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -27,7 +25,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,7 +41,6 @@ import com.techvisiondz.techyshare.domain.model.TransferStatus
 @Composable
 fun TransferScreen(
     uiState: TransferUiState,
-    onTogglePause: () -> Unit,
     onCancelTransfer: () -> Unit,
     onDoneClick: () -> Unit,
     onConfirmSecurity: (String) -> Unit,
@@ -112,7 +108,7 @@ fun TransferScreen(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Transfer Target",
+                    text = stringResource(R.string.transfer_target),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -172,7 +168,7 @@ fun TransferScreen(
 
             val statusText = when (uiState.status) {
                 TransferStatus.CONNECTING -> stringResource(R.string.status_connecting)
-                TransferStatus.IN_PROGRESS -> if (uiState.isPaused) stringResource(R.string.status_paused) else stringResource(R.string.status_in_progress)
+                TransferStatus.IN_PROGRESS -> stringResource(R.string.status_in_progress)
                 TransferStatus.COMPLETED -> stringResource(R.string.status_completed)
                 TransferStatus.FAILED -> stringResource(R.string.status_failed)
                 TransferStatus.CANCELLED -> stringResource(R.string.status_cancelled)
@@ -259,30 +255,12 @@ fun TransferScreen(
                 )
             }
         } else {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth()
+            Button(
+                onClick = onCancelTransfer,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                OutlinedButton(
-                    onClick = onTogglePause,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(
-                        imageVector = if (uiState.isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                        contentDescription = null
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = if (uiState.isPaused) stringResource(R.string.btn_resume) else stringResource(R.string.btn_pause))
-                }
-
-                Button(
-                    onClick = onCancelTransfer,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(text = stringResource(R.string.btn_cancel))
-                }
+                Text(text = stringResource(R.string.btn_cancel))
             }
         }
     }

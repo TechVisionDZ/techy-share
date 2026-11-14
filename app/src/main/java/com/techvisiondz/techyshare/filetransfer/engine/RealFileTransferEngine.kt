@@ -14,6 +14,7 @@ import com.techvisiondz.techyshare.domain.model.TransferRecord
 import com.techvisiondz.techyshare.domain.model.TransferStatus
 import com.techvisiondz.techyshare.domain.repository.SettingsRepository
 import com.techvisiondz.techyshare.domain.repository.TransferHistoryRepository
+import com.techvisiondz.techyshare.filetransfer.IncomingFileWriter
 import com.techvisiondz.techyshare.filetransfer.protocol.ProtocolMessage
 import com.techvisiondz.techyshare.filetransfer.protocol.ProtocolSerializer
 import com.techvisiondz.techyshare.filetransfer.protocol.TransferProtocol
@@ -36,7 +37,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -716,7 +716,7 @@ class RealFileTransferEngine(
         activeChannels.add(secureChannel)
 
         engineScope.launch {
-            var activeTempFile: File? = null
+            var activeFileWriter: IncomingFileWriter? = null
             var currentFileName = offer.fileName
             var currentFileSize = offer.fileSize
             var expectedChecksum = offer.checksumSha256
@@ -747,9 +747,8 @@ class RealFileTransferEngine(
                         )
                     }
 
-                    val targetFile = TransferProtocol.getUniqueTargetFile(destDir, "", currentFileName)
-                    val tempFile = File(destDir, "${targetFile.name}.tmp")
-                    activeTempFile = tempFile
+                    val fileWriter = IncomingFileWriter.create(context, currentFileName)
+                    activeFileWriter = fileWriter
 
                     val fileDigest = MessageDigest.getInstance("SHA-256")
                     var bytesReceived = 0L
@@ -757,7 +756,7 @@ class RealFileTransferEngine(
                     val startTime = System.currentTimeMillis()
                     var lastUpdate = System.currentTimeMillis()
 
-                    FileOutputStream(tempFile).use { fos ->
+                    fileWriter.outputStream.use { fos ->
                         while (bytesReceived < totalBytes) {
                             if (session.status.value == TransferStatus.CANCELLED) {
                                 throw IOException("Transfer cancelled")
@@ -800,8 +799,9 @@ class RealFileTransferEngine(
                     }
 
                     if (session.status.value == TransferStatus.CANCELLED) {
-                        tempFile.delete()
-                        activeTempFile = null
+                        fileWriter.abort()
+                        fileWriter.close()
+                        activeFileWriter = null
                         recordHistorySession(session, currentFileName, currentFileSize, TransferStatus.CANCELLED)
                         return@launch
                     }
@@ -809,8 +809,9 @@ class RealFileTransferEngine(
                     // Verify SHA-256 Integrity Checksum
                     val computedChecksum = fileDigest.digest().joinToString("") { "%02x".format(it) }
                     if (expectedChecksum.isNotBlank() && computedChecksum != expectedChecksum) {
-                        tempFile.delete()
-                        activeTempFile = null
+                        fileWriter.abort()
+                        fileWriter.close()
+                        activeFileWriter = null
                         recordHistorySession(session, currentFileName, currentFileSize, TransferStatus.FAILED)
                         throw SecureException.integrity(
                             "SHA-256 integrity verification failed for $currentFileName"
@@ -818,18 +819,21 @@ class RealFileTransferEngine(
                     }
 
                     if (bytesReceived >= totalBytes) {
-                        if (!tempFile.renameTo(targetFile)) {
-                            tempFile.delete()
-                            activeTempFile = null
+                        if (!fileWriter.finalize()) {
+                            fileWriter.abort()
+                            fileWriter.close()
+                            activeFileWriter = null
                             recordHistorySession(session, currentFileName, currentFileSize, TransferStatus.FAILED)
                             throw IOException("Failed to finalize received file: $currentFileName")
                         }
-                        activeTempFile = null
+                        fileWriter.close()
+                        activeFileWriter = null
                         filesReceivedCount++
                         recordHistorySession(session, currentFileName, currentFileSize, TransferStatus.COMPLETED)
                     } else {
-                        tempFile.delete()
-                        activeTempFile = null
+                        fileWriter.abort()
+                        fileWriter.close()
+                        activeFileWriter = null
                         recordHistorySession(session, currentFileName, currentFileSize, TransferStatus.FAILED)
                         throw IOException("Incomplete transfer for $currentFileName")
                     }
@@ -893,7 +897,8 @@ class RealFileTransferEngine(
                     )
                 } catch (_: Exception) {}
             } finally {
-                activeTempFile?.delete()
+                activeFileWriter?.abort()
+                activeFileWriter?.close()
                 activeChannels.remove(secureChannel)
                 try { secureChannel.close() } catch (_: Exception) {}
                 pending.onClose()

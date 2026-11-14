@@ -115,17 +115,15 @@
     <!-- Transfer Screen -->
     <string name="transfer_title">نقل الملفات</string>
     <string name="transferring_file">جاري نقل %1$s</string>
+    <string name="transfer_target">الطرف المستهدف</string>
     <string name="transfer_progress">%1$s من %2$s (%3$d%%)</string>
     <string name="transfer_speed">السرعة: %1$s</string>
     <string name="eta_remaining">الوقت المتبقي: %1$s</string>
     <string name="status_in_progress">جاري النقل…</string>
     <string name="status_connecting">جارٍ الاتصال بأمان…</string>
-    <string name="status_paused">تم إيقاف النقل مؤقتاً</string>
     <string name="status_completed">تم النقل بنجاح!</string>
     <string name="status_failed">فشل النقل</string>
     <string name="status_cancelled">تم إلغاء النقل</string>
-    <string name="btn_pause">إيقاف مؤقت</string>
-    <string name="btn_resume">استئناف</string>
     <string name="btn_cancel">إلغاء</string>
     <string name="btn_done">تم</string>
 

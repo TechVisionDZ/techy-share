@@ -24,7 +24,6 @@ data class TransferUiState(
     val speedBytesPerSec: Long = 0L,
     val etaSeconds: Long = 0L,
     val status: TransferStatus = TransferStatus.IN_PROGRESS,
-    val isPaused: Boolean = false,
     val securityPrompt: PendingHandshake? = null
 ) {
     val currentFile: FileItem?
@@ -87,10 +86,6 @@ class TransferViewModel(
 
     fun respondToSecurityPrompt(handshakeId: String, approved: Boolean) {
         fileTransferEngine.respondToHandshake(handshakeId, approved)
-    }
-
-    fun togglePause() {
-        _uiState.update { it.copy(isPaused = !it.isPaused) }
     }
 
     fun cancelTransfer() {

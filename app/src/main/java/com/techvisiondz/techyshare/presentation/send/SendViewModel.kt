@@ -5,11 +5,14 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.techvisiondz.techyshare.domain.model.FileItem
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 enum class FileCategory {
@@ -51,27 +54,35 @@ class SendViewModel : ViewModel() {
     }
 
     fun addSelectedUris(context: Context, uris: List<Uri>) {
-        val newItems = uris.mapNotNull { uri ->
-            getFileItemFromUri(context, uri)
-        }
-        _uiState.update { state ->
-            val existingIds = state.selectedFiles.map { it.uriPath }.toSet()
-            val uniqueNew = newItems.filterNot { existingIds.contains(it.uriPath) }
-            state.copy(selectedFiles = state.selectedFiles + uniqueNew)
+        // ContentResolver queries are disk-backed; keep them off the main
+        // thread (large multi-select could otherwise jank or ANR).
+        val appContext = context.applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            val newItems = uris.mapNotNull { uri ->
+                getFileItemFromUri(appContext, uri)
+            }
+            _uiState.update { state ->
+                val existingIds = state.selectedFiles.map { it.uriPath }.toSet()
+                val uniqueNew = newItems.filterNot { existingIds.contains(it.uriPath) }
+                state.copy(selectedFiles = state.selectedFiles + uniqueNew)
+            }
         }
     }
 
     fun addSelectedFolderTree(context: Context, treeUri: Uri) {
-        val items = mutableListOf<FileItem>()
-        try {
-            val docId = DocumentsContract.getTreeDocumentId(treeUri)
-            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
-            traverseTree(context, childrenUri, "", items)
-        } catch (_: Exception) {}
-        _uiState.update { state ->
-            val existingUris = state.selectedFiles.map { it.uriPath }.toSet()
-            val uniqueNew = items.filterNot { existingUris.contains(it.uriPath) }
-            state.copy(selectedFiles = state.selectedFiles + uniqueNew)
+        val appContext = context.applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            val items = mutableListOf<FileItem>()
+            try {
+                val docId = DocumentsContract.getTreeDocumentId(treeUri)
+                val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
+                traverseTree(appContext, childrenUri, "", items)
+            } catch (_: Exception) {}
+            _uiState.update { state ->
+                val existingUris = state.selectedFiles.map { it.uriPath }.toSet()
+                val uniqueNew = items.filterNot { existingUris.contains(it.uriPath) }
+                state.copy(selectedFiles = state.selectedFiles + uniqueNew)
+            }
         }
     }
 
