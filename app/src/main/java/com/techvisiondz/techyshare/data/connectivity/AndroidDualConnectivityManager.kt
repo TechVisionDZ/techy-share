@@ -38,6 +38,8 @@ class AndroidDualConnectivityManager(
     companion object {
         private const val TAG = "TechyShare_Connectivity"
         private const val CONNECT_TIMEOUT_MS = 30_000L
+        private const val DISCOVERY_RETRY_DELAY_MS = 20_000L
+        private const val MAX_DISCOVERY_ATTEMPTS = 4
     }
 
     private val wifiP2pManager: WifiP2pManager? =
@@ -53,6 +55,9 @@ class AndroidDualConnectivityManager(
 
     /** MAC of the peer a Wi-Fi Direct connect() attempt targets, if any. */
     private var pendingConnectMac: String? = null
+
+    /** Watchdog retries issued for the current discovery session. */
+    private var discoveryAttempts = 0
 
     /** Fails a connect attempt that neither succeeds nor reports failure. */
     private val connectTimeoutRunnable = Runnable {
@@ -147,7 +152,11 @@ class AndroidDualConnectivityManager(
                     @Suppress("DEPRECATION")
                     val device = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
                     if (device != null) {
-                        val name = if (device.name.isNullOrBlank()) device.address else device.name
+                        // getName() requires BLUETOOTH_CONNECT on Android 12+;
+                        // BLUETOOTH_SCAN alone allows discovery but not name
+                        // reads, so fall back to the address on SecurityException.
+                        val deviceName = runCatching { device.name }.getOrNull()
+                        val name = if (deviceName.isNullOrBlank()) device.address else deviceName
                         Log.d(TAG, "Bluetooth ACTION_FOUND: $name (${device.address})")
                         val peer = PeerDevice(
                             id = device.address,
@@ -181,19 +190,49 @@ class AndroidDualConnectivityManager(
     }
 
     private fun initializeWifiChannel() {
-        if (wifiP2pManager != null) {
-            channel = wifiP2pManager.initialize(context, context.mainLooper) {
-                Log.e(TAG, "Wi-Fi Direct channel disconnected!")
-                _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct Channel Disconnected")) }
-            }
-            Log.d(TAG, "WifiP2pManager initialized successfully")
-        } else {
-            Log.e(TAG, "WifiP2pManager is null (Hardware unsupported)")
-            _state.update { it.copy(isWifiDirectAvailable = false) }
-        }
+        createWifiChannel()
         val btEnabled = bluetoothAdapter?.isEnabled == true
         Log.d(TAG, "Bluetooth adapter available: ${bluetoothAdapter != null}, enabled: $btEnabled")
         _state.update { it.copy(isBluetoothAvailable = btEnabled) }
+    }
+
+    private fun createWifiChannel() {
+        if (wifiP2pManager == null) {
+            Log.e(TAG, "WifiP2pManager is null (Hardware unsupported)")
+            _state.update { it.copy(isWifiDirectAvailable = false) }
+            return
+        }
+        channel = wifiP2pManager.initialize(context, context.mainLooper) {
+            // The framework tears the channel down on Wi-Fi state changes,
+            // group removal and OEM power management. A dead channel makes
+            // every later discoverPeers()/connect() fail silently, so it must
+            // be re-created instead of leaving the manager bricked until the
+            // next process start.
+            Log.w(TAG, "Wi-Fi Direct channel disconnected; scheduling re-initialization")
+            channel = null
+            mainHandler.post { reinitializeWifiChannel() }
+        }
+        Log.d(TAG, "WifiP2pManager channel initialized")
+    }
+
+    private var channelReinitAttempts = 0
+    private val maxChannelReinitAttempts = 5
+
+    private fun reinitializeWifiChannel() {
+        if (channel != null || wifiP2pManager == null) return
+        if (channelReinitAttempts >= maxChannelReinitAttempts) {
+            Log.e(TAG, "Wi-Fi Direct channel re-initialization attempts exhausted")
+            _state.update {
+                it.copy(status = ConnectionStatus.Error("Wi-Fi Direct channel unavailable", R.string.error_wifi_unsupported))
+            }
+            return
+        }
+        channelReinitAttempts++
+        createWifiChannel()
+        // Resume discovery if the user is still on the scanning screen.
+        if (_state.value.status is ConnectionStatus.Discovering) {
+            issueWifiDirectDiscovery()
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -248,6 +287,7 @@ class AndroidDualConnectivityManager(
 
     fun unregisterReceiver() {
         mainHandler.removeCallbacks(connectTimeoutRunnable)
+        mainHandler.removeCallbacks(discoveryRetryRunnable)
         pendingConnectMac = null
         if (isReceiverRegistered) {
             try {
@@ -308,9 +348,12 @@ class AndroidDualConnectivityManager(
             return
         }
 
-        // Location services are required for Wi-Fi Direct discovery below Android 13.
+        // Location Mode (the system Location switch, NOT a runtime permission)
+        // is required by discoverPeers()/requestPeers() on every API level,
+        // including Android 13+ where NEARBY_WIFI_DEVICES only replaces the
+        // location *permission*. Without it discovery silently finds nothing.
         val locationServicesEnabled = PermissionEnvironment.probe(context).locationServicesEnabled
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !locationServicesEnabled) {
+        if (!locationServicesEnabled) {
             Log.e(TAG, "Location services disabled; discovery aborted (SDK ${Build.VERSION.SDK_INT})")
             _state.update {
                 it.copy(
@@ -346,24 +389,11 @@ class AndroidDualConnectivityManager(
         Log.d(TAG, "All Wi-Fi Direct requirements satisfied; starting discovery")
 
         _state.update { it.copy(status = ConnectionStatus.Discovering) }
+        discoveryAttempts = 0
+        channelReinitAttempts = 0
 
         // 1. Wi-Fi Direct Discovery (Independent)
-        if (wifiP2pManager != null && channel != null) {
-            Log.d(TAG, "Initiating WifiP2pManager.discoverPeers...")
-            wifiP2pManager.discoverPeers(channel, object : WifiP2pManager.ActionListener {
-                override fun onSuccess() {
-                    Log.i(TAG, "discoverPeers onSuccess initiated successfully")
-                }
-
-                override fun onFailure(reasonCode: Int) {
-                    val errorMsg = mapP2pReasonToText(reasonCode)
-                    Log.e(TAG, "discoverPeers onFailure: code=$reasonCode ($errorMsg).")
-                    // Do not block Bluetooth discovery if Wi-Fi Direct encounters transient busy/error
-                }
-            })
-        } else {
-            Log.w(TAG, "Wi-Fi Direct hardware unavailable or channel null; skipping Wi-Fi P2P discovery")
-        }
+        issueWifiDirectDiscovery()
 
         // 2. Bluetooth Discovery (Independent Operation)
         if (bluetoothAdapter != null && bluetoothAdapter.isEnabled) {
@@ -392,8 +422,51 @@ class AndroidDualConnectivityManager(
         }
     }
 
+    /** Re-issues discoverPeers when the framework never reports PEERS_CHANGED. */
+    private val discoveryRetryRunnable = Runnable {
+        if (_state.value.status is ConnectionStatus.Discovering &&
+            discoveryAttempts < MAX_DISCOVERY_ATTEMPTS
+        ) {
+            discoveryAttempts++
+            Log.w(TAG, "No PEERS_CHANGED within ${DISCOVERY_RETRY_DELAY_MS}ms; retrying discoverPeers (attempt $discoveryAttempts/$MAX_DISCOVERY_ATTEMPTS)")
+            issueWifiDirectDiscovery()
+        } else if (_state.value.status is ConnectionStatus.Discovering) {
+            Log.w(TAG, "Discovery retries exhausted; still no peers reported by the framework")
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun issueWifiDirectDiscovery() {
+        val manager = wifiP2pManager
+        val activeChannel = channel
+        if (manager == null || activeChannel == null) {
+            Log.w(TAG, "Wi-Fi Direct hardware unavailable or channel null; skipping Wi-Fi P2P discovery")
+            return
+        }
+        Log.d(TAG, "Initiating WifiP2pManager.discoverPeers...")
+        manager.discoverPeers(activeChannel, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() {
+                Log.i(TAG, "discoverPeers onSuccess initiated successfully")
+                mainHandler.removeCallbacks(discoveryRetryRunnable)
+                mainHandler.postDelayed(discoveryRetryRunnable, DISCOVERY_RETRY_DELAY_MS)
+            }
+
+            override fun onFailure(reasonCode: Int) {
+                val errorMsg = mapP2pReasonToText(reasonCode)
+                Log.e(TAG, "discoverPeers onFailure: code=$reasonCode ($errorMsg).")
+                // Busy/ERROR are often transient (another discovery in flight,
+                // channel churn); retry once through the watchdog path.
+                mainHandler.removeCallbacks(discoveryRetryRunnable)
+                mainHandler.postDelayed(discoveryRetryRunnable, DISCOVERY_RETRY_DELAY_MS)
+                // Do not block Bluetooth discovery if Wi-Fi Direct encounters transient busy/error
+            }
+        })
+    }
+
     override suspend fun stopDiscovery() {
         Log.i(TAG, "stopDiscovery invoked")
+        mainHandler.removeCallbacks(discoveryRetryRunnable)
+        discoveryAttempts = 0
         if (wifiP2pManager != null && channel != null) {
             wifiP2pManager.stopPeerDiscovery(channel, object : WifiP2pManager.ActionListener {
                 override fun onSuccess() {

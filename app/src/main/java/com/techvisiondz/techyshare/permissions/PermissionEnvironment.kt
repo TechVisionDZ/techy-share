@@ -59,8 +59,15 @@ object PermissionEnvironment {
             val locationManager = context.applicationContext
                 .getSystemService(Context.LOCATION_SERVICE) as? LocationManager
             locationManager?.let { lm ->
-                lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
-                    lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                // isLocationEnabled (API 28+) reflects the master Location
+                // switch; the per-provider check misses devices where only
+                // the fused provider is enabled.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    lm.isLocationEnabled
+                } else {
+                    lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+                        lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                }
             } ?: true
         } catch (_: Exception) {
             true

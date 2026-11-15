@@ -61,9 +61,15 @@ data class PermissionEvaluation(
     val isWifiPermanentlyDenied: Boolean
         get() = permanentlyDeniedWifiPermissions.isNotEmpty()
 
-    /** Location services are only needed for discovery below Android 13. */
+    /**
+     * WifiP2pManager.discoverPeers(), discoverServices() and requestPeers()
+     * require Location Mode to be enabled on EVERY supported API level —
+     * NEARBY_WIFI_DEVICES (API 33+) replaces the location *permission*, not
+     * the location *mode* requirement. Without it peer discovery silently
+     * returns no results.
+     */
     val requiresLocationServices: Boolean
-        get() = sdkInt < 33
+        get() = true
 
     val hasLocationServicesBlock: Boolean
         get() = requiresLocationServices && !locationServicesEnabled

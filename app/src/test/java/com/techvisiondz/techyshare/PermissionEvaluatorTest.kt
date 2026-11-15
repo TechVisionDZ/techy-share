@@ -68,11 +68,25 @@ class PermissionEvaluatorTest {
     }
 
     @Test
-    fun `android 13 - does not require location services`() {
+    fun `android 13 - location services still required for p2p discovery`() {
+        // NEARBY_WIFI_DEVICES replaces the location *permission* on API 33+,
+        // but discoverPeers()/requestPeers() still require Location Mode to
+        // be enabled on every API level. Regression test for the real-device
+        // "No available devices" failure on Android 16/17.
         val result = PermissionEvaluator.evaluate(
             snapshot(sdkInt = 33, granted = setOf(nearbyWifi), locationServicesEnabled = false)
         )
-        assertTrue(result.allRequirementsSatisfied)
+        assertFalse(result.allRequirementsSatisfied)
+        assertEquals(PermissionBlock.LOCATION_SERVICES_DISABLED, result.primaryBlock)
+    }
+
+    @Test
+    fun `android 16 - location services disabled blocks discovery`() {
+        val result = PermissionEvaluator.evaluate(
+            snapshot(sdkInt = 36, granted = setOf(nearbyWifi), locationServicesEnabled = false)
+        )
+        assertFalse(result.allRequirementsSatisfied)
+        assertEquals(PermissionBlock.LOCATION_SERVICES_DISABLED, result.primaryBlock)
     }
 
     @Test
