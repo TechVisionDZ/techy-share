@@ -86,6 +86,7 @@ class AndroidDualConnectivityManager(
         addAction(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION)
         addAction(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION)
         addAction(WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION)
+        addAction(WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION)
         addAction(BluetoothDevice.ACTION_FOUND)
         addAction(BluetoothAdapter.ACTION_DISCOVERY_STARTED)
         addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
@@ -289,6 +290,7 @@ class AndroidDualConnectivityManager(
         mainHandler.removeCallbacks(connectTimeoutRunnable)
         mainHandler.removeCallbacks(discoveryRetryRunnable)
         pendingConnectMac = null
+        isListeningActive = false
         if (isReceiverRegistered) {
             try {
                 context.unregisterReceiver(dualReceiver)
@@ -565,15 +567,77 @@ class AndroidDualConnectivityManager(
         _state.update { it.copy(status = ConnectionStatus.Disconnected) }
     }
 
+    private var isListeningActive = false
+
+    @SuppressLint("MissingPermission")
     override suspend fun startReceivingMode() {
         Log.i(TAG, "startReceivingMode invoked")
-        startDiscovery()
+        if (!PermissionManager.hasRequiredWifiPermissions(context)) {
+            Log.e(TAG, "startReceivingMode: Missing Wi-Fi Direct permissions")
+            _state.update { it.copy(status = ConnectionStatus.Error("Missing Wi-Fi Direct permissions", R.string.error_permission_missing)) }
+            return
+        }
+
+        val manager = wifiP2pManager
+        val activeChannel = channel
+        if (manager == null || activeChannel == null) {
+            Log.e(TAG, "startReceivingMode: Wi-Fi Direct Hardware Unavailable")
+            _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct Hardware Unavailable", R.string.error_wifi_unsupported)) }
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (isListeningActive) {
+                Log.d(TAG, "startReceivingMode: already listening")
+                return
+            }
+            Log.i(TAG, "Initiating WifiP2pManager.startListening...")
+            manager.startListening(activeChannel, object : WifiP2pManager.ActionListener {
+                override fun onSuccess() {
+                    Log.i(TAG, "startListening onSuccess initiated successfully")
+                    isListeningActive = true
+                    _state.update { it.copy(status = ConnectionStatus.Discovering) }
+                }
+
+                override fun onFailure(reasonCode: Int) {
+                    val errorMsg = mapP2pReasonToText(reasonCode)
+                    Log.e(TAG, "startListening onFailure: code=$reasonCode ($errorMsg)")
+                    _state.update { it.copy(status = ConnectionStatus.Error("Wi-Fi Direct listening failed: $errorMsg")) }
+                }
+            })
+        } else {
+            Log.i(TAG, "startReceivingMode: SDK < 33, falling back to discoverPeers for receiving mode")
+            startDiscovery()
+        }
     }
 
     override suspend fun stopReceivingMode() {
         Log.i(TAG, "stopReceivingMode invoked")
-        stopDiscovery()
+        val manager = wifiP2pManager
+        val activeChannel = channel
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isListeningActive) {
+            if (manager != null && activeChannel != null) {
+                Log.i(TAG, "Initiating WifiP2pManager.stopListening...")
+                manager.stopListening(activeChannel, object : WifiP2pManager.ActionListener {
+                    override fun onSuccess() {
+                        Log.d(TAG, "stopListening onSuccess")
+                        isListeningActive = false
+                    }
+                    override fun onFailure(reason: Int) {
+                        Log.d(TAG, "stopListening onFailure: $reason")
+                        isListeningActive = false
+                    }
+                })
+            } else {
+                isListeningActive = false
+            }
+        }
         disconnect()
+        _state.update {
+            if (it.status is ConnectionStatus.Discovering) {
+                it.copy(status = ConnectionStatus.Disconnected)
+            } else it
+        }
     }
 
     private fun handleWifiConnectionInfoAvailable(info: WifiP2pInfo) {

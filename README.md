@@ -10,12 +10,12 @@ Techy Share is a modern, production-quality Android application designed for hig
 
 - **Application Name:** Techy Share
 - **Package ID:** `com.techvisiondz.techyshare`
-- **GitHub Repository:** `nnou64396/techy-share`
-- **Repository Visibility:** Private
+- **GitHub Repository:** `TechVisionDZ/techy-share`
+- **Repository Visibility:** Public
 - **Platform:** Android only (Min SDK 26, Target SDK 35 / Compile SDK 35)
 - **Programming Language:** Kotlin
 - **UI Framework:** Jetpack Compose (Material 3)
-- **Author:** `nnou64396`
+- **Author:** `TechVisionDZ`
 
 ---
 
@@ -114,9 +114,9 @@ Techy Share strictly adheres to local-first Android security principles:
 
 ## 📜 Git Repository Status
 
-- Repository: `https://github.com/nnou64396/techy-share`
+- Repository: `https://github.com/TechVisionDZ/techy-share`
 - Target Branch: `main`
-- Initial Commit Author: `nnou64396`
+- Initial Commit Author: `TechVisionDZ` (Original author account renamed to `TechVisionDZ`)
 
 ---
 
@@ -140,7 +140,7 @@ Techy Share enforces an automated GitHub Actions CI pipeline (`.github/workflows
 ### Pull Request & Governance Expectations
 - **Branch Protection:** All changes targeting `main` should be submitted via Pull Requests.
 - **Required Status Checks:** PRs must pass the `Build & Validate Android App` CI workflow before merging.
-- **Code Ownership:** Code reviews are governed by `.github/CODEOWNERS` (`@nnou64396`).
+- **Code Ownership:** Code reviews are governed by `.github/CODEOWNERS` (`@TechVisionDZ`).
 - **No Force Pushes:** Direct force pushes to `main` are strictly prohibited.
 
 ### Versioning & Signing Policy

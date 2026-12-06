@@ -44,4 +44,20 @@ class ConnectivityManagerTest {
         val connectedStatus = state.status as ConnectionStatus.Connected
         assertEquals("Target Device", connectedStatus.peer.name)
     }
+
+    @Test
+    fun startReceivingMode_updatesStatusToDiscovering() = runTest {
+        connectivityManager.startReceivingMode()
+        val state = connectivityManager.state.first()
+        assertEquals(ConnectionStatus.Discovering, state.status)
+        assertEquals(com.techvisiondz.techyshare.domain.model.ConnectionType.WIFI_DIRECT, state.activeTransport)
+    }
+
+    @Test
+    fun stopReceivingMode_resetsStatusToDisconnected() = runTest {
+        connectivityManager.startReceivingMode()
+        connectivityManager.stopReceivingMode()
+        val state = connectivityManager.state.first()
+        assertEquals(ConnectionStatus.Disconnected, state.status)
+    }
 }
